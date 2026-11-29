@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactNode } from 'react';
 import * as React from 'react';
 import extractGradient from '../lib/extract/extractGradient';
 import type { NumberProp, TransformProps, Units } from '../lib/extract/types';
@@ -7,7 +7,7 @@ import RNSVGRadialGradient from '../fabric/RadialGradientNativeComponent';
 import type { NativeMethods } from 'react-native';
 
 export interface RadialGradientProps {
-  children?: ReactElement[];
+  children?: ReactNode;
   fx?: NumberProp;
   fy?: NumberProp;
   rx?: NumberProp;

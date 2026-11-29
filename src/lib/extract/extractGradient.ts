@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import * as React from 'react';
 import { Children } from 'react';
 import { processColor } from 'react-native';
@@ -48,7 +48,7 @@ const offsetComparator = (object: number[], other: number[]) =>
 export default function extractGradient(
   props: {
     id?: string;
-    children?: ReactElement[];
+    children?: ReactNode;
     transform?: TransformProps['transform'];
     gradientTransform?: TransformProps['transform'];
     gradientUnits?: 'objectBoundingBox' | 'userSpaceOnUse';
@@ -61,13 +61,13 @@ export default function extractGradient(
   }
 
   const stops = [];
-  const childArray = children
-    ? Children.map(children, (child) =>
-        React.cloneElement(child as StopElement, {
-          parent,
-        })
-      )
-    : [];
+  const childArray = Children.toArray(children)
+    .filter(React.isValidElement)
+    .map((child) =>
+      React.cloneElement(child as StopElement, {
+        parent,
+      })
+    );
   const l = childArray.length;
   for (let i = 0; i < l; i++) {
     const {
