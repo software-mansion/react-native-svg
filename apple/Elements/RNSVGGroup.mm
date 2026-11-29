@@ -223,10 +223,8 @@ using namespace facebook::react;
 {
   CGPoint transformed = CGPointApplyAffineTransform(point, self.invmatrix);
 
-  if (!CGRectContainsPoint(self.pathBounds, transformed)) {
-    return nil;
-  }
-
+  // No test against pathBounds here: it bounds the children's geometry without
+  // their strokes, and each child tests its own bounds, strokes included.
   if (self.clipPath) {
     RNSVGClipPath *clipNode = (RNSVGClipPath *)[self.svgView getDefinedClipPath:self.clipPath];
     if ([clipNode isSimpleClipPath]) {
