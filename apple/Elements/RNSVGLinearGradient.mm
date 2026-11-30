@@ -82,6 +82,8 @@ using namespace facebook::react;
         newProps.gradientTransform.at(5));
   }
 
+  self.href = RCTNSStringFromStringNilIfEmpty(newProps.href);
+
   setCommonNodeProps(newProps, self);
   _props = std::static_pointer_cast<RNSVGLinearGradientProps const>(props);
 }
@@ -96,6 +98,7 @@ using namespace facebook::react;
   _gradient = nil;
   _gradientUnits = kRNSVGUnitsObjectBoundingBox;
   _gradientTransform = CGAffineTransformIdentity;
+  _href = nil;
 }
 #endif // RCT_NEW_ARCH_ENABLED
 
@@ -178,6 +181,16 @@ using namespace facebook::react;
   return nil;
 }
 
+- (void)setHref:(NSString *)href
+{
+  if ([href isEqualToString:_href] || (href == nil && _href == nil)) {
+    return;
+  }
+
+  _href = [href copy];
+  [self invalidate];
+}
+
 - (void)parseReference
 {
   self.dirty = false;
@@ -190,6 +203,8 @@ using namespace facebook::react;
   if (self.gradientUnits == kRNSVGUnitsUserSpaceOnUse) {
     [painter setUserSpaceBoundingBox:[self.svgView getContextBounds]];
   }
+
+  painter.href = [self.href hasPrefix:@"#"] ? [self.href substringFromIndex:1] : self.href;
 
   [self.svgView definePainter:painter painterName:self.name];
 }

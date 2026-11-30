@@ -26,6 +26,7 @@ class RadialGradientView extends DefinitionView {
   private SVGLength mCx;
   private SVGLength mCy;
   private ReadableArray mGradient;
+  private @Nullable String mHref;
   private Brush.BrushUnits mGradientUnits = Brush.BrushUnits.OBJECT_BOUNDING_BOX;
 
   private static final float[] sRawMatrix =
@@ -75,6 +76,11 @@ class RadialGradientView extends DefinitionView {
     invalidate();
   }
 
+  public void setHref(@Nullable String href) {
+    mHref = href;
+    invalidate();
+  }
+
   public void setGradientUnits(int gradientUnits) {
     switch (gradientUnits) {
       case 0:
@@ -111,6 +117,7 @@ class RadialGradientView extends DefinitionView {
       SVGLength[] points = new SVGLength[] {mFx, mFy, mRx, mRy, mCx, mCy};
       Brush brush = new Brush(Brush.BrushType.RADIAL_GRADIENT, points, mGradientUnits);
       brush.setGradientColors(mGradient);
+      brush.setHref(mHref != null && mHref.startsWith("#") ? mHref.substring(1) : mHref);
       if (mMatrix != null) {
         brush.setGradientTransform(mMatrix);
       }

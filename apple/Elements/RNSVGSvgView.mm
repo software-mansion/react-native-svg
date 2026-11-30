@@ -457,7 +457,25 @@ using namespace facebook::react;
 
 - (RNSVGPainter *)getDefinedPainter:(NSString *)painterName
 {
-  return _painters ? [_painters objectForKey:painterName] : nil;
+  RNSVGPainter *painter = _painters ? [_painters objectForKey:painterName] : nil;
+  if (painter) {
+    painter.inheritedColors = [self inheritedColorsForPainter:painter];
+  }
+  return painter;
+}
+
+// A gradient with no stops of its own takes them from the gradient its href
+// points to (SVG paint server templates), following the chain within this svg.
+// Resolved at paint time, so the gradients can be defined in any order.
+- (NSArray<NSNumber *> *)inheritedColorsForPainter:(RNSVGPainter *)painter
+{
+  NSMutableSet<RNSVGPainter *> *visited = [NSMutableSet set];
+  RNSVGPainter *current = painter;
+  while (current && [current.ownColors count] == 0 && current.href && ![visited containsObject:current]) {
+    [visited addObject:current];
+    current = [_painters objectForKey:current.href];
+  }
+  return current != painter ? current.ownColors : nil;
 }
 
 - (void)defineMarker:(RNSVGMarker *)marker markerName:(NSString *)markerName

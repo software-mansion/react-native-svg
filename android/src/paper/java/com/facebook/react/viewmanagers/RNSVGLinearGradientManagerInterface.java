@@ -35,4 +35,5 @@ public interface RNSVGLinearGradientManagerInterface<T extends View> extends Vie
   void setGradient(T view, @Nullable ReadableArray value);
   void setGradientUnits(T view, int value);
   void setGradientTransform(T view, @Nullable ReadableArray value);
+  void setHref(T view, @Nullable String value);
 }

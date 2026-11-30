@@ -23,13 +23,16 @@ import android.view.ViewParent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import com.facebook.react.bridge.Dynamic;
 import com.facebook.react.bridge.ReactContext;
+import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ReactCompoundView;
 import com.facebook.react.uimanager.ReactCompoundViewGroup;
 import com.facebook.react.views.view.ReactViewGroup;
 import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -432,7 +435,26 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
   }
 
   Brush getDefinedBrush(String brushRef) {
-    return mDefinedBrushes.get(brushRef);
+    Brush brush = mDefinedBrushes.get(brushRef);
+    if (brush != null) {
+      brush.setInheritedColors(inheritedColors(brush));
+    }
+    return brush;
+  }
+
+  // A gradient with no stops of its own takes them from the gradient its href
+  // points to (SVG paint server templates), following the chain within this svg.
+  // Resolved at paint time, so the gradients can be defined in any order.
+  private @Nullable ReadableArray inheritedColors(Brush brush) {
+    Set<Brush> visited = new HashSet<>();
+    Brush current = brush;
+    while (current != null
+        && !current.hasOwnColors()
+        && current.getHref() != null
+        && visited.add(current)) {
+      current = mDefinedBrushes.get(current.getHref());
+    }
+    return current != null && current != brush ? current.getOwnColors() : null;
   }
 
   void defineMask(VirtualView mask, String maskRef) {

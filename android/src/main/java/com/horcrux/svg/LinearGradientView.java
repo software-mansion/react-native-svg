@@ -25,6 +25,7 @@ class LinearGradientView extends DefinitionView {
   private SVGLength mX2;
   private SVGLength mY2;
   private ReadableArray mGradient;
+  private @Nullable String mHref;
   private Brush.BrushUnits mGradientUnits = Brush.BrushUnits.OBJECT_BOUNDING_BOX;
 
   private static final float[] sRawMatrix =
@@ -64,6 +65,11 @@ class LinearGradientView extends DefinitionView {
     invalidate();
   }
 
+  public void setHref(@Nullable String href) {
+    mHref = href;
+    invalidate();
+  }
+
   public void setGradientUnits(int gradientUnits) {
     switch (gradientUnits) {
       case 0:
@@ -100,6 +106,7 @@ class LinearGradientView extends DefinitionView {
       SVGLength[] points = new SVGLength[] {mX1, mY1, mX2, mY2};
       Brush brush = new Brush(Brush.BrushType.LINEAR_GRADIENT, points, mGradientUnits);
       brush.setGradientColors(mGradient);
+      brush.setHref(mHref != null && mHref.startsWith("#") ? mHref.substring(1) : mHref);
       if (mMatrix != null) {
         brush.setGradientTransform(mMatrix);
       }

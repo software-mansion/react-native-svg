@@ -19,6 +19,10 @@
 @property (nonatomic, assign) CGRect paintBounds;
 @property (nonatomic, assign) bool useObjectBoundingBoxForContentUnits;
 @property (nonatomic, assign) CGRect bounds;
+// Name of the gradient this one takes its stops from when it has none (SVG href), or nil.
+@property (nonatomic, copy) NSString *href;
+// Stops resolved through href by the svg view for the current paint; nil when not needed.
+@property (nonatomic, copy) NSArray<NSNumber *> *inheritedColors;
 
 - (instancetype)initWithPointsArray:(NSArray<RNSVGLength *> *)pointsArray NS_DESIGNATED_INITIALIZER;
 
@@ -35,5 +39,8 @@
 - (void)setLinearGradientColors:(NSArray<NSNumber *> *)colors;
 
 - (void)setRadialGradientColors:(NSArray<NSNumber *> *)colors;
+
+// The gradient's own stops, without any inherited through href.
+- (NSArray<NSNumber *> *)ownColors;
 
 @end

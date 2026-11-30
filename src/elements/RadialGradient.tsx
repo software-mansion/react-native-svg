@@ -18,6 +18,9 @@ export interface RadialGradientProps {
   gradientUnits?: Units;
   gradientTransform?: TransformProps['transform'];
   id?: string;
+  /** Another gradient (`#id`) to take the stops from when this one has none. */
+  href?: string;
+  xlinkHref?: string;
 }
 
 export default class RadialGradient extends Shape<RadialGradientProps> {
@@ -31,7 +34,17 @@ export default class RadialGradient extends Shape<RadialGradientProps> {
 
   render() {
     const { props } = this;
-    const { rx, ry, r, cx, cy, fx = cx, fy = cy } = props;
+    const {
+      rx,
+      ry,
+      r,
+      cx,
+      cy,
+      fx = cx,
+      fy = cy,
+      xlinkHref,
+      href = xlinkHref,
+    } = props;
     const radialGradientProps = {
       fx,
       fy,
@@ -39,6 +52,7 @@ export default class RadialGradient extends Shape<RadialGradientProps> {
       ry: ry || r,
       cx,
       cy,
+      href,
     };
     return (
       <RNSVGRadialGradient

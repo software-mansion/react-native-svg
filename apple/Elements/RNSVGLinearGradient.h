@@ -18,5 +18,6 @@
 @property (nonatomic, copy) NSArray<NSNumber *> *gradient;
 @property (nonatomic, assign) RNSVGUnits gradientUnits;
 @property (nonatomic, assign) CGAffineTransform gradientTransform;
+@property (nonatomic, copy) NSString *href;
 
 @end

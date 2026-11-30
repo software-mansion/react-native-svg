@@ -83,6 +83,16 @@ RCT_NOT_IMPLEMENTED(-(instancetype)init)
   _colors = colors;
 }
 
+- (NSArray<NSNumber *> *)ownColors
+{
+  return _colors;
+}
+
+- (NSArray<NSNumber *> *)colorsForPaint
+{
+  return [_colors count] > 0 ? _colors : _inheritedColors;
+}
+
 - (void)paint:(CGContextRef)context bounds:(CGRect)bounds
 {
   if (_type == kRNSVGLinearGradient) {
@@ -193,11 +203,12 @@ void PatternFunction(void *info, CGContextRef context)
 
 - (void)paintLinearGradient:(CGContextRef)context bounds:(CGRect)bounds
 {
-  if ([_colors count] == 0) {
+  NSArray<NSNumber *> *colors = [self colorsForPaint];
+  if ([colors count] == 0) {
     RCTLogWarn(@"No stops in gradient");
     return;
   }
-  CGGradientRef gradient = CGGradientRetain([RCTConvert RNSVGCGGradient:_colors]);
+  CGGradientRef gradient = CGGradientRetain([RCTConvert RNSVGCGGradient:colors]);
   CGGradientDrawingOptions extendOptions = kCGGradientDrawsBeforeStartLocation | kCGGradientDrawsAfterEndLocation;
 
   CGRect rect = [self getPaintRect:context bounds:bounds];
@@ -218,11 +229,12 @@ void PatternFunction(void *info, CGContextRef context)
 
 - (void)paintRadialGradient:(CGContextRef)context bounds:(CGRect)bounds
 {
-  if ([_colors count] == 0) {
+  NSArray<NSNumber *> *colors = [self colorsForPaint];
+  if ([colors count] == 0) {
     RCTLogWarn(@"No stops in gradient");
     return;
   }
-  CGGradientRef gradient = CGGradientRetain([RCTConvert RNSVGCGGradient:_colors]);
+  CGGradientRef gradient = CGGradientRetain([RCTConvert RNSVGCGGradient:colors]);
   CGGradientDrawingOptions extendOptions = kCGGradientDrawsBeforeStartLocation | kCGGradientDrawsAfterEndLocation;
 
   CGRect rect = [self getPaintRect:context bounds:bounds];
