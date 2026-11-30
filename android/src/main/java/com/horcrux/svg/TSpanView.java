@@ -290,6 +290,15 @@ class TSpanView extends TextView {
   static final String additionalLigatures = "'hlig', 'cala', ";
   static final String fontWeightTag = "'wght' ";
 
+  /**
+   * The weight axis plus the element's own fontVariationSettings. Android parses a comma-separated
+   * list of axes, so the two need a comma between them, or "'wght' 400'wdth' 75" fails to parse.
+   */
+  static String fontVariationSettings(int weight, String settings) {
+    String axes = settings == null ? "" : settings.trim();
+    return axes.isEmpty() ? fontWeightTag + weight : fontWeightTag + weight + ", " + axes;
+  }
+
   private void applySpacingAndFeatures(Paint paint, FontData font) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
       double letterSpacing = font.letterSpacing;
@@ -308,7 +317,7 @@ class TSpanView extends TextView {
 
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         paint.setFontVariationSettings(
-            fontWeightTag + font.absoluteFontWeight + font.fontVariationSettings);
+            fontVariationSettings(font.absoluteFontWeight, font.fontVariationSettings));
       }
     }
   }
@@ -488,7 +497,7 @@ class TSpanView extends TextView {
 
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         paint.setFontVariationSettings(
-            fontWeightTag + font.absoluteFontWeight + font.fontVariationSettings);
+            fontVariationSettings(font.absoluteFontWeight, font.fontVariationSettings));
       }
     }
     // OpenType.js font data
@@ -1147,13 +1156,14 @@ class TSpanView extends TextView {
       String ttfpath = FONTS + fontFamily + TTF;
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         Typeface.Builder builder = new Typeface.Builder(assets, otfpath);
-        builder.setFontVariationSettings("'wght' " + weight + font.fontVariationSettings);
+        builder.setFontVariationSettings(fontVariationSettings(weight, font.fontVariationSettings));
         builder.setWeight(weight);
         builder.setItalic(isItalic);
         typeface = builder.build();
         if (typeface == null) {
           builder = new Typeface.Builder(assets, ttfpath);
-          builder.setFontVariationSettings("'wght' " + weight + font.fontVariationSettings);
+          builder.setFontVariationSettings(
+              fontVariationSettings(weight, font.fontVariationSettings));
           builder.setWeight(weight);
           builder.setItalic(isItalic);
           typeface = builder.build();
