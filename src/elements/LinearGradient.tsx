@@ -15,6 +15,9 @@ export interface LinearGradientProps {
   gradientUnits?: Units;
   gradientTransform?: TransformProps['transform'];
   id?: string;
+  /** Another gradient (`#id`) to take the stops from when this one has none. */
+  href?: string;
+  xlinkHref?: string;
 }
 
 export default class LinearGradient extends Shape<LinearGradientProps> {
@@ -29,8 +32,8 @@ export default class LinearGradient extends Shape<LinearGradientProps> {
 
   render() {
     const { props } = this;
-    const { x1, y1, x2, y2 } = props;
-    const linearGradientProps = { x1, y1, x2, y2 };
+    const { x1, y1, x2, y2, xlinkHref, href = xlinkHref } = props;
+    const linearGradientProps = { x1, y1, x2, y2, href };
     return (
       <RNSVGLinearGradient
         ref={(ref) =>

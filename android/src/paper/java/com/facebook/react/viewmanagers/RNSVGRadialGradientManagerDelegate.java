@@ -87,6 +87,9 @@ public class RNSVGRadialGradientManagerDelegate<T extends View, U extends BaseVi
       case "gradientTransform":
         mViewManager.setGradientTransform(view, (ReadableArray) value);
         break;
+      case "href":
+        mViewManager.setHref(view, value == null ? null : (String) value);
+        break;
       default:
         super.setProperty(view, propName, value);
     }

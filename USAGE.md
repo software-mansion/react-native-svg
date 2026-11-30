@@ -809,6 +809,7 @@ Code explanation:
 - The x1, x2, y1,y2 props of the <LinearGradient> tag define the start and end position of the gradient
 - The color range for a gradient can be composed of two or more colors. Each color is specified with a <Stop> tag. The offset prop is used to define where the gradient color begin and end
 - The fill prop links the ellipse element to the gradient
+- A gradient with no <Stop> children can take its stops from another gradient with `href="#otherId"` (or `xlinkHref`), as in SVG. Its own props, like x1 or gradientUnits, still apply
 
 ![LinearGradient](https://raw.githubusercontent.com/software-mansion/react-native-svg/master/screenshots/lineargradient.png)
 
@@ -854,6 +855,7 @@ Code explanation:
 - The cx, cy and r props define the outermost circle and the fx and fy define the innermost circle
 - The color range for a gradient can be composed of two or more colors. Each color is specified with a <stop> tag. The offset prop is used to define where the gradient color begin and end
 - The fill prop links the ellipse element to the gradient
+- Like <LinearGradient>, a <RadialGradient> with no stops can take them from another gradient with `href="#otherId"` (or `xlinkHref`)
 
 ![RadialGradient](https://raw.githubusercontent.com/software-mansion/react-native-svg/master/screenshots/radialgradient.png)
 

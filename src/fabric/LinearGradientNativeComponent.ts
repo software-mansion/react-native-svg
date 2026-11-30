@@ -28,6 +28,7 @@ interface NativeProps extends ViewProps, SvgNodeCommonProps {
   gradient?: ReadonlyArray<CodegenTypes.Float>;
   gradientUnits?: CodegenTypes.Int32;
   gradientTransform?: ReadonlyArray<CodegenTypes.Float> | null;
+  href?: string;
 }
 
 export default codegenNativeComponent<NativeProps>('RNSVGLinearGradient', {

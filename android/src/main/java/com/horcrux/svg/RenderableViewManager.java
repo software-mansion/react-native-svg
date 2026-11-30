@@ -1358,6 +1358,11 @@ class RenderableViewManager<T extends RenderableView> extends VirtualViewManager
     public void setGradientTransform(LinearGradientView node, @Nullable ReadableArray matrixArray) {
       node.setGradientTransform(matrixArray);
     }
+
+    @ReactProp(name = "href")
+    public void setHref(LinearGradientView node, @Nullable String href) {
+      node.setHref(href);
+    }
   }
 
   static class RadialGradientManager extends VirtualViewManager<RadialGradientView>
@@ -1413,6 +1418,11 @@ class RenderableViewManager<T extends RenderableView> extends VirtualViewManager
     @ReactProp(name = "gradientTransform")
     public void setGradientTransform(RadialGradientView node, @Nullable ReadableArray matrixArray) {
       node.setGradientTransform(matrixArray);
+    }
+
+    @ReactProp(name = "href")
+    public void setHref(RadialGradientView node, @Nullable String href) {
+      node.setHref(href);
     }
   }
 

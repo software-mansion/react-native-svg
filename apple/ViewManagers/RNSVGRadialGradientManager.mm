@@ -27,5 +27,6 @@ RCT_EXPORT_VIEW_PROPERTY(ry, RNSVGLength *)
 RCT_EXPORT_VIEW_PROPERTY(gradient, NSArray<NSNumber *>)
 RCT_EXPORT_VIEW_PROPERTY(gradientUnits, RNSVGUnits)
 RCT_EXPORT_VIEW_PROPERTY(gradientTransform, CGAffineTransform)
+RCT_EXPORT_VIEW_PROPERTY(href, NSString)
 
 @end

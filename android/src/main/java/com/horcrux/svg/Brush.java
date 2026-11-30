@@ -26,6 +26,10 @@ class Brush {
   private final BrushType mType;
   private final SVGLength[] mPoints;
   private ReadableArray mColors;
+  // Name of the gradient this one takes its stops from when it has none (SVG href), or null.
+  private String mHref;
+  // Stops resolved through mHref by the svg view for the current paint; null when not needed.
+  private ReadableArray mInheritedColors;
   private final boolean mUseObjectBoundingBox;
 
   // TODO implement pattern units
@@ -75,6 +79,27 @@ class Brush {
 
   void setUserSpaceBoundingBox(Rect userSpaceBoundingBox) {
     mUserSpaceBoundingBox = userSpaceBoundingBox;
+  }
+
+  void setHref(String href) {
+    mHref = href;
+  }
+
+  String getHref() {
+    return mHref;
+  }
+
+  // The gradient's own stops, without any inherited through href.
+  ReadableArray getOwnColors() {
+    return mColors;
+  }
+
+  boolean hasOwnColors() {
+    return mColors != null && mColors.size() > 0;
+  }
+
+  void setInheritedColors(ReadableArray colors) {
+    mInheritedColors = colors;
   }
 
   void setGradientColors(ReadableArray colors) {
@@ -156,7 +181,8 @@ class Brush {
       return;
     }
 
-    int size = mColors.size();
+    ReadableArray colors = hasOwnColors() ? mColors : mInheritedColors;
+    int size = colors != null ? colors.size() : 0;
     if (size == 0) {
       FLog.w(ReactConstants.TAG, "Gradient contains no stops");
       return;
@@ -164,7 +190,7 @@ class Brush {
     int stopsCount = size / 2;
     int[] stopsColors = new int[stopsCount];
     float[] stops = new float[stopsCount];
-    parseGradientStops(mColors, stopsCount, stops, stopsColors, opacity);
+    parseGradientStops(colors, stopsCount, stops, stopsColors, opacity);
 
     if (stops.length == 1) {
       // Gradient with only one stop will make LinearGradient/RadialGradient
