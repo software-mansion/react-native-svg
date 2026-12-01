@@ -361,6 +361,7 @@ export type extractedProps = {
   matrix?: number[];
   propList?: string[];
   onSvgLayout?: CodegenTypes.DirectEventHandler<OnSvgLayoutEvent>;
+  hasLayoutListener?: boolean;
   ref?: (instance: HostInstance | null) => void;
   markerStart?: string;
   markerMid?: string;
