@@ -12,6 +12,8 @@
 #else
 #include <windows.ui.xaml.media.dxinterop.h>
 #include <winrt/Windows.Graphics.Display.h>
+#include <winrt/Windows.ApplicationModel.h>
+#include <winrt/Windows.UI.Core.h>
 #endif
 
 #include "D2DDevice.h"
@@ -28,6 +30,18 @@ SvgView::SvgView(IReactContext const &context, RNSVG::DirectXDeviceManager const
     : m_reactContext(context), m_deviceManager(deviceManager) {
   m_panelLoadedRevoker = Loaded(winrt::auto_revoke, {get_weak(), &SvgView::Panel_Loaded});
   m_panelUnloadedRevoker = Unloaded(winrt::auto_revoke, {get_weak(), &SvgView::Panel_Unloaded});
+  m_panelSizeChangedRevoker = SizeChanged(winrt::auto_revoke, {get_weak(), &SvgView::Panel_SizeChanged});
+
+#ifndef USE_WINUI3
+  m_leavingBackgroundRevoker = winrt::Windows::ApplicationModel::Core::CoreApplication::LeavingBackground(
+      winrt::auto_revoke, [weak = get_weak(), dispatcher = Dispatcher()](auto const &, auto const &) {
+        dispatcher.RunAsync(winrt::Windows::UI::Core::CoreDispatcherPriority::Normal, [weak]() {
+          if (auto view{weak.get()}) {
+            view->RedrawIfPending();
+          }
+        });
+      });
+#endif
 }
 
 void SvgView::SvgParent(xaml::FrameworkElement const &value) {
@@ -119,6 +133,20 @@ void SvgView::Panel_Unloaded(IInspectable const &sender, xaml::RoutedEventArgs c
   }
 }
 
+void SvgView::Panel_SizeChanged(IInspectable const &, xaml::SizeChangedEventArgs const &) {
+  RedrawIfPending();
+}
+
+void SvgView::RedrawIfPending() {
+  if (!m_loaded || !m_pendingRedraw) {
+    return;
+  }
+
+  m_image.Width(ActualWidth());
+  m_image.Height(ActualHeight());
+  Invalidate();
+}
+
 winrt::Windows::Foundation::Size SvgView::CanvasSize() noexcept {
   return ActualSize();
 }
@@ -187,6 +215,11 @@ void SvgView::CreateResources() {
 }
 
 void SvgView::Unload() {
+  m_pendingRedraw = false;
+  m_panelSizeChangedRevoker.revoke();
+#ifndef USE_WINUI3
+  m_leavingBackgroundRevoker.revoke();
+#endif
   m_reactContext = nullptr;
   m_templates.Clear();
   m_brushes.Clear();
@@ -212,7 +245,8 @@ void SvgView::Invalidate() {
   Size size{static_cast<float>(ActualWidth()), static_cast<float>(ActualHeight())};
 
   // Check if the size is valid (non-zero)
-  if (size.Width <= 0 || size.Height <= 0) {
+  if (size.Width < 1.0f || size.Height < 1.0f) {
+    m_pendingRedraw = true;
     return;
   }
 
@@ -229,11 +263,18 @@ void SvgView::Invalidate() {
   // RECT is a LTRB rect, but since we're using 0 for LT, we are using width/height for RB.
   RECT updateRect{0, 0, static_cast<long>(size.Width), static_cast<long>(size.Height)};
   POINT offset{0, 0};
-  check_hresult(sisNativeWithD2D->BeginDraw(updateRect, __uuidof(IDXGISurface), dxgiSurface.put_void(), &offset));
+  if (FAILED(sisNativeWithD2D->BeginDraw(updateRect, __uuidof(IDXGISurface), dxgiSurface.put_void(), &offset))) {
+    m_pendingRedraw = true;
+    return;
+  }
 
   // Create render target.
   com_ptr<ID2D1Bitmap1> bitmap;
-  check_hresult(deviceContext->CreateBitmapFromDxgiSurface(dxgiSurface.get(), nullptr, bitmap.put()));
+  if (FAILED(deviceContext->CreateBitmapFromDxgiSurface(dxgiSurface.get(), nullptr, bitmap.put()))) {
+    sisNativeWithD2D->EndDraw();
+    m_pendingRedraw = true;
+    return;
+  }
 
   // Set context's render target.
   deviceContext->SetTarget(bitmap.get());
@@ -257,5 +298,6 @@ void SvgView::Invalidate() {
   }
 
   m_image.Source(surfaceImageSource);
+  m_pendingRedraw = false;
 }
 } // namespace winrt::RNSVG::implementation

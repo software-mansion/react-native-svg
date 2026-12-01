@@ -5,6 +5,10 @@
 #include "SVGLength.h"
 #include "Utils.h"
 
+#ifndef USE_WINUI3
+#include <winrt/Windows.ApplicationModel.Core.h>
+#endif
+
 namespace winrt::RNSVG::implementation {
 
 struct SvgView : SvgViewT<SvgView> {
@@ -27,6 +31,7 @@ struct SvgView : SvgViewT<SvgView> {
 
   void Panel_Loaded(winrt::Windows::Foundation::IInspectable const &sender, xaml::RoutedEventArgs const &args);
   void Panel_Unloaded(winrt::Windows::Foundation::IInspectable const &sender, xaml::RoutedEventArgs const &args);
+  void Panel_SizeChanged(winrt::Windows::Foundation::IInspectable const &sender, xaml::SizeChangedEventArgs const &args);
 
   winrt::Windows::Foundation::Size CanvasSize() noexcept;
 
@@ -62,13 +67,20 @@ struct SvgView : SvgViewT<SvgView> {
   void Invalidate();
 
  private:
+  void RedrawIfPending();
+
   bool m_loaded{false};
+  bool m_pendingRedraw{false};
   xaml::FrameworkElement m_parent{nullptr};
   xaml::Controls::Image m_image;
   Windows::UI::Color m_currentColor{Colors::Black()};
 
   xaml::FrameworkElement::Loaded_revoker m_panelLoadedRevoker{};
   xaml::FrameworkElement::Unloaded_revoker m_panelUnloadedRevoker{};
+  xaml::FrameworkElement::SizeChanged_revoker m_panelSizeChangedRevoker{};
+#ifndef USE_WINUI3
+  winrt::Windows::ApplicationModel::Core::CoreApplication::LeavingBackground_revoker m_leavingBackgroundRevoker{};
+#endif
 
   // Shared
   Microsoft::ReactNative::IReactContext m_reactContext{nullptr};
