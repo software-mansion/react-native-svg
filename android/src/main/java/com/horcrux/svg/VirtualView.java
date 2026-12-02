@@ -416,6 +416,9 @@ public abstract class VirtualView extends ReactViewGroup {
   }
 
   double relativeOnFraction(SVGLength length, float relative) {
+    if (length == null) {
+      return 0;
+    }
     SVGLength.UnitType unit = length.unit;
     if (unit == SVGLength.UnitType.NUMBER) {
       return length.value * relative;
@@ -426,6 +429,9 @@ public abstract class VirtualView extends ReactViewGroup {
   }
 
   double relativeOn(SVGLength length, float relative) {
+    if (length == null) {
+      return 0;
+    }
     SVGLength.UnitType unit = length.unit;
     if (unit == SVGLength.UnitType.NUMBER) {
       return length.value * mScale;
@@ -436,6 +442,9 @@ public abstract class VirtualView extends ReactViewGroup {
   }
 
   double relativeOnWidth(SVGLength length) {
+    if (length == null) {
+      return 0;
+    }
     SvgView svg = getSvgView();
     if (length.unit == SVGLength.UnitType.PERCENTAGE && svg != null && svg.getViewBox().width() != 0) {
       return relativeOn(length, svg.getViewBox().width());
@@ -444,6 +453,9 @@ public abstract class VirtualView extends ReactViewGroup {
   }
 
   double relativeOnHeight(SVGLength length) {
+    if (length == null) {
+      return 0;
+    }
     SvgView svg = getSvgView();
     if (length.unit == SVGLength.UnitType.PERCENTAGE && svg != null && svg.getViewBox().height() != 0) {
       return relativeOn(length, svg.getViewBox().height());
