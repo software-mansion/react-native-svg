@@ -2,8 +2,6 @@ import * as React from 'react';
 import {
   ImageProps,
   ImageStyle,
-  Platform,
-  Image as RNImage,
   StyleProp,
   StyleSheet,
   View,
@@ -25,16 +23,17 @@ export interface FilterImageProps extends ImageProps {
 
 export const FilterImage = (props: FilterImageProps) => {
   const { filters = [], source, style, ...imageProps } = props;
-  const { filter: stylesFilter, ...styles } = StyleSheet.flatten(style ?? {});
+  const {
+    filter: stylesFilter,
+    ...styles
+  }: ImageStyle & { filter?: string | Filters } =
+    StyleSheet.flatten(style) ?? {};
   const extractedFilters = [...filters, ...extractFiltersCss(stylesFilter)];
   const filterId = React.useMemo(() => `RNSVG-${getRandomNumber()}`, []);
 
   if (!source) return null;
 
-  const src =
-    Platform.OS === 'web'
-      ? resolveAssetUri(source)
-      : RNImage.resolveAssetSource(source);
+  const src = resolveAssetUri(source);
   const width = props.width || styles?.width || src?.width;
   const height = props.height || styles?.height || src?.height;
   const preserveAspectRatio = extractResizeMode(props.resizeMode);

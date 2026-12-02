@@ -1,7 +1,7 @@
 import * as React from 'react';
 import renderer from 'react-test-renderer';
 import { parse } from '../src/ReactNativeSVG';
-import { SvgCss, inlineStyles } from '../css';
+import { SvgCss, inlineStyles } from '../src/css';
 
 const xml = `<?xml version="1.0" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
@@ -49,7 +49,10 @@ test('inlines styles', () => {
   expect(ast).toMatchSnapshot();
 });
 
-test('supports CSS in style element', () => {
-  const tree = renderer.create(<SvgCss xml={xml} />).toJSON();
-  expect(tree).toMatchSnapshot();
+test('supports CSS in style element', async () => {
+  let root: renderer.ReactTestRenderer | undefined;
+  await renderer.act(async () => {
+    root = renderer.create(<SvgCss xml={xml} />);
+  });
+  expect(root?.toJSON()).toMatchSnapshot();
 });
