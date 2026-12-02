@@ -1,7 +1,7 @@
 #import <TargetConditionals.h>
 
 #if TARGET_OS_OSX
-#import <React/RCTTextView.h>
+#import <AppKit/AppKit.h>
 @interface RNSVGTopAlignedLabel : NSTextView
 
 @property NSAttributedString *attributedText;
