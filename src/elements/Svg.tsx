@@ -48,6 +48,8 @@ export interface SvgProps
   preserveAspectRatio?: string;
   color?: ColorValue;
   title?: string;
+  xmlns?: string;
+  xmlnsXlink?: string;
 }
 
 export default class Svg extends Shape<SvgProps> {
