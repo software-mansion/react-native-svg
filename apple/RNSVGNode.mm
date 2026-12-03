@@ -237,6 +237,10 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
   _opacity = opacity;
 }
 
+// Set by renderMarkers:path:rect: in every draw and read only for hit testing,
+// so it requests no redraw. Invalidating here, mid-draw, left this node and
+// every group above it dirty and dropped the root's setNeedsDisplay, so no
+// later change reached the root and the drawing stopped updating.
 - (void)setMarkerPath:(CGPathRef)markerPath
 {
   if (_markerPath == markerPath) {
@@ -246,7 +250,6 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
   CGPathRelease(_markerPath);
   
   _markerPath = markerPath;
-  [self invalidate];
 }
 
 - (void)setMatrix:(CGAffineTransform)matrix
