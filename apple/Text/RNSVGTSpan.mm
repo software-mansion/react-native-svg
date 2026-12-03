@@ -1059,7 +1059,7 @@ using namespace facebook::react;
         emojiLabel.opaque = NO;
 #endif // TARGET_OS_OSX
         emojiLabel.backgroundColor = RNSVGColor.clearColor;
-        UIFont *customFont = [UIFont systemFontOfSize:fontSize];
+        UIFont *customFont = (__bridge UIFont *)runFont;
 
         CGSize measuredSize = [currChars sizeWithAttributes:@{NSFontAttributeName : customFont}];
         emojiLabel.font = customFont;
