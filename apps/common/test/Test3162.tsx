@@ -4,7 +4,7 @@ import Svg, {Defs, Pattern, Rect} from 'react-native-svg';
 
 const tile = <Rect width="10" height="10" fill="black" />;
 
-export default function Test3142() {
+export default function Test3162() {
   return (
     <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
       <Text>The first two patterns should paint nothing.</Text>
