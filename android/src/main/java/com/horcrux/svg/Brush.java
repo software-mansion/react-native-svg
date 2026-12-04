@@ -123,6 +123,11 @@ class Brush {
       double w = getVal(mPoints[2], width, scale, textSize);
       double h = getVal(mPoints[3], height, scale, textSize);
 
+      if (w <= 0 || h <= 0) {
+        paint.setColor(Color.TRANSPARENT);
+        return;
+      }
+
       if (!(w > 1 && h > 1)) {
         return;
       }
