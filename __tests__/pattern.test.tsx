@@ -10,7 +10,7 @@ const renderPattern = (props?: object) => {
       </Pattern>
     );
   });
-  return tree.root.findAll((node) => node.type === 'RNSVGPattern');
+  return tree.root.findAll((node) => String(node.type) === 'RNSVGPattern');
 };
 
 describe('Pattern sizing', () => {
@@ -20,6 +20,16 @@ describe('Pattern sizing', () => {
     expect(patterns).toHaveLength(1);
     expect(patterns[0].props.width).toBe(0);
     expect(patterns[0].props.height).toBe(0);
+  });
+
+  test('keeps the unwritten dimension at zero', () => {
+    const widthOnly = renderPattern({ width: '20%' });
+    const heightOnly = renderPattern({ height: 30 });
+
+    expect(widthOnly[0].props.width).toBe('20%');
+    expect(widthOnly[0].props.height).toBe(0);
+    expect(heightOnly[0].props.width).toBe(0);
+    expect(heightOnly[0].props.height).toBe(30);
   });
 
   test('passes written width and height through unchanged', () => {
