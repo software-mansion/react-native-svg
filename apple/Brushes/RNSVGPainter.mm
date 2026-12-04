@@ -154,6 +154,10 @@ void PatternFunction(void *info, CGContextRef context)
   CGFloat w = [self getVal:[_points objectAtIndex:2] relative:width];
   CGFloat h = [self getVal:[_points objectAtIndex:3] relative:height];
 
+  if (w <= 0 || h <= 0) {
+    return;
+  }
+
   CGAffineTransform viewbox = [self.pattern.svgView getViewBoxTransform];
 #if TARGET_OS_OSX
   // This is needed because macOS and iOS have different conventions for where the origin is.
