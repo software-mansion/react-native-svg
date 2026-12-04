@@ -11,6 +11,7 @@ package com.horcrux.svg;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -122,6 +123,11 @@ class Brush {
       double y = getVal(mPoints[1], height, scale, textSize);
       double w = getVal(mPoints[2], width, scale, textSize);
       double h = getVal(mPoints[3], height, scale, textSize);
+
+      if (w <= 0 || h <= 0) {
+        paint.setColor(Color.TRANSPARENT);
+        return;
+      }
 
       if (!(w > 1 && h > 1)) {
         return;
