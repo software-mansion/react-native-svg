@@ -202,7 +202,7 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
 
 - (void)setName:(NSString *)name
 {
-  if ([name isEqualToString:_name]) {
+  if (name == _name || [name isEqualToString:_name]) {
     return;
   }
 
@@ -212,7 +212,7 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
 
 - (void)setDisplay:(NSString *)display
 {
-  if ([display isEqualToString:_display]) {
+  if (display == _display || [display isEqualToString:_display]) {
     return;
   }
 
@@ -324,7 +324,7 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
 
 - (void)setMask:(NSString *)mask
 {
-  if ([_mask isEqualToString:mask]) {
+  if (mask == _mask || [_mask isEqualToString:mask]) {
     return;
   }
   _mask = mask;
