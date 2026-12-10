@@ -150,15 +150,9 @@ export default () => {
 
 No additional packages are required on web. This applies to Metro, Webpack, Vite and other bundlers that alias `react-native` to `react-native-web`.
 
-Numeric asset sources (asset IDs from a bundler's asset registry) are read from the `AssetRegistry` export of `react-native-web` 0.21.4 or newer. With older `react-native-web` versions, they are read from `@react-native/assets-registry/registry` when the bundler can resolve it (Expo provides it). String URIs and `{ uri }` sources do not use an asset registry.
+Numeric asset sources (asset IDs from a bundler's asset registry) are read from the `AssetRegistry` export of `react-native-web` 0.21.4 or newer, and from the internal registry of older `react-native-web` versions. String URIs and `{ uri }` sources do not use an asset registry.
 
 ## Webpack
-
-If Webpack shows a `Module not found` warning for `@react-native/assets-registry/registry`, install `@react-native/assets-registry` as a project dependency:
-
-```bash
-npm install @react-native/assets-registry
-```
 
 For more details on the complete Webpack configuration, you can refer to this [documentation](https://necolas.github.io/react-native-web/docs/multi-platform/#compiling-and-bundling) on how to set up a `webpack.config` file for React Native Web.
 
