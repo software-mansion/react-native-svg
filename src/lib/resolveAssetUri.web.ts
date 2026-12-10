@@ -32,13 +32,13 @@ function getAssetByID(assetId: number): PackagerAsset | undefined {
     return publicAssetRegistry.getAssetByID(assetId);
   }
   // Older react-native-web: fallback to the deeply imported registry.
-  let registry: AssetRegistry | undefined;
+  let internalAssetRegistry: AssetRegistry | undefined;
   try {
-    registry = require('react-native-web/dist/modules/AssetRegistry');
+    internalAssetRegistry = require('react-native-web/dist/modules/AssetRegistry');
   } catch {
     // Not available in this react-native-web version.
   }
-  return registry?.getAssetByID(assetId);
+  return internalAssetRegistry?.getAssetByID(assetId);
 }
 
 const svgDataUriPattern = /^(data:image\/svg\+xml;utf8,)(.*)/;
