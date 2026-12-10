@@ -182,9 +182,11 @@ class TSpanView extends TextView {
    *
    * @author <a href="http://www.nesterovsky-bros.com">Nesterovsky bros</a>
    * @param text an input text in visual order to convert.
+   * @param textRuns receives the start, end and bidi level of each run of text, at the index where
+   *     the run starts in the result.
    * @return a String value in logical order.
    */
-  public static String visualToLogical(String text) {
+  public static String visualToLogical(String text, int[][] textRuns) {
     if ((text == null) || (text.length() == 0)) {
       return text;
     }
@@ -214,6 +216,7 @@ class TSpanView extends TextView {
       int end = bidi.getRunLimit(index);
       int level = levels[index];
 
+      textRuns[result.length()] = new int[] {start, end, level};
       if ((level & 1) != 0) {
         for (; --end >= start; ) {
           result.append(text.charAt(end));
@@ -240,7 +243,7 @@ class TSpanView extends TextView {
     setupTextPath();
 
     pushGlyphContext();
-    mCachedPath = getLinePath(visualToLogical(mContent), paint, canvas);
+    mCachedPath = getLinePath(mContent, paint, canvas);
     popGlyphContext();
 
     return mCachedPath;
@@ -314,8 +317,10 @@ class TSpanView extends TextView {
   }
 
   @SuppressWarnings("ConstantConditions")
-  private Path getLinePath(String line, Paint paint, Canvas canvas) {
-    final int length = line.length();
+  private Path getLinePath(String text, Paint paint, Canvas canvas) {
+    final int length = text.length();
+    final int[][] runs = new int[length][];
+    final String line = visualToLogical(text, runs);
     final Path path = new Path();
 
     emoji.clear();
@@ -496,6 +501,29 @@ class TSpanView extends TextView {
 
     float[] advances = new float[length];
     paint.getTextWidths(line, advances);
+
+    /*
+        Glyphs are laid out one character at a time in visual order, so a right-to-left run would be
+        reversed and its letters drawn in isolated forms. When no glyph gets its own position,
+        rotation or spacing, draw each right-to-left run as one shaped string instead, and measure
+        the other runs in logical order rather than next to reversed text.
+    */
+    final boolean shapeRtlRuns =
+        !hasTextPath
+            && mTextLength == null
+            && autoKerning
+            && letterSpacing == 0
+            && wordSpacing == 0
+            && !gc.hasGlyphPositions(length);
+    if (shapeRtlRuns && !line.equals(text)) {
+      float[] logicalAdvances = new float[length];
+      paint.getTextWidths(text, logicalAdvances);
+      for (int i = 0; i < length; i++) {
+        if (runs[i] != null && !isRtl(runs[i])) {
+          System.arraycopy(logicalAdvances, runs[i][0], advances, i, runs[i][1] - runs[i][0]);
+        }
+      }
+    }
 
     /*
     This would give both advances and textMeasure in one call / looping over the text
@@ -914,6 +942,11 @@ class TSpanView extends TextView {
     final float[] endPointMatrixData = new float[9];
 
     for (int index = 0; index < length; index++) {
+      if (shapeRtlRuns && isRtl(runs[index])) {
+        index += addRtlRun(text, runs[index], offset, baselineShift, gc, path, paint, canvas);
+        continue;
+      }
+
       char currentChar = chars[index];
       String current = String.valueOf(currentChar);
       boolean alreadyRenderedGraphemeCluster = ligature[index];
@@ -929,7 +962,7 @@ class TSpanView extends TextView {
         int nextIndex = index;
         while (++nextIndex < length) {
           float nextWidth = advances[nextIndex];
-          if (nextWidth > 0) {
+          if (nextWidth > 0 || (shapeRtlRuns && isRtl(runs[nextIndex]))) {
             break;
           }
           String nextLigature = current + chars[nextIndex];
@@ -1091,12 +1124,7 @@ class TSpanView extends TextView {
       glyph.computeBounds(bounds, true);
       float width = bounds.width();
       if (width == 0) { // Render unicode emoji
-        canvas.save();
-        canvas.concat(mid);
-        emoji.add(current);
-        emojiTransforms.add(new Matrix(mid));
-        canvas.drawText(current, 0, 0, paint);
-        canvas.restore();
+        addEmoji(current, mid, paint, canvas);
       } else {
         glyph.transform(mid);
         path.addPath(glyph);
@@ -1104,6 +1132,80 @@ class TSpanView extends TextView {
     }
 
     return path;
+  }
+
+  /**
+   * Adds the shaped glyphs of a right-to-left run to path, advancing the glyph context by each of
+   * its characters, and returns the number of characters after the first one.
+   */
+  private int addRtlRun(
+      String text,
+      int[] run,
+      double offset,
+      double baselineShift,
+      GlyphContext gc,
+      Path path,
+      Paint paint,
+      Canvas canvas) {
+    // The override keeps neutral characters such as brackets right-to-left, as resolved in text.
+    final String runText = "\u202E" + text.substring(run[0], run[1]) + "\u202C";
+    final int last = runText.length() - 2;
+    final float[] advances = new float[runText.length()];
+    paint.getTextWidths(runText, advances);
+
+    // Characters come in visual order, from the end of the run to its start.
+    double x = 0;
+    double y = 0;
+    for (int i = last; i > 0; i--) {
+      double nextX = gc.nextX(advances[i]);
+      double nextY = gc.nextY();
+      double dx = gc.nextDeltaX();
+      double dy = gc.nextDeltaY();
+      gc.nextRotation();
+      if (i == last) {
+        x = offset + nextX + dx - advances[i];
+        y = nextY + dy + baselineShift;
+      }
+    }
+
+    Path glyphs = new Path();
+    paint.getTextPath(runText, 0, runText.length(), (float) x, (float) y, glyphs);
+    path.addPath(glyphs);
+
+    // Emoji have no outline, draw them as text. A cluster's advance is on its first character.
+    int clusterEnd = last + 1;
+    for (int i = last; i > 0; i--) {
+      if (advances[i] == 0) {
+        continue;
+      }
+      String cluster = runText.substring(i, clusterEnd);
+      Path glyph = new Path();
+      paint.getTextPath(cluster, 0, cluster.length(), 0, 0, glyph);
+      RectF bounds = new RectF();
+      glyph.computeBounds(bounds, true);
+      if (bounds.width() == 0 && !cluster.equals(" ")) {
+        Matrix transform = new Matrix();
+        transform.setTranslate((float) x, (float) y);
+        addEmoji(cluster, transform, paint, canvas);
+      }
+      x += advances[i];
+      clusterEnd = i;
+    }
+
+    return last - 1;
+  }
+
+  private static boolean isRtl(@Nullable int[] run) {
+    return run != null && (run[2] & 1) != 0;
+  }
+
+  private void addEmoji(String text, Matrix transform, Paint paint, Canvas canvas) {
+    canvas.save();
+    canvas.concat(transform);
+    emoji.add(text);
+    emojiTransforms.add(new Matrix(transform));
+    canvas.drawText(text, 0, 0, paint);
+    canvas.restore();
   }
 
   private double getAbsoluteStartOffset(SVGLength startOffset, double distance, double fontSize) {

@@ -397,6 +397,23 @@ class GlyphContext {
     return mDY;
   }
 
+  /**
+   * Whether x, y, dx or dy position any of the next count glyphs after the first one, or rotate any
+   * of them.
+   */
+  boolean hasGlyphPositions(int count) {
+    for (int i = 1; i <= count; i++) {
+      if (mRs[Math.min(mRIndex + i, mRs.length - 1)] != 0) {
+        return true;
+      }
+    }
+    return count > 1
+        && (mXIndex + 2 < mXs.length
+            || mYIndex + 2 < mYs.length
+            || mDXIndex + 2 < mDXs.length
+            || mDYIndex + 2 < mDYs.length);
+  }
+
   double nextRotation() {
     incrementIndices(mRIndices, mRsIndex);
 
