@@ -941,14 +941,8 @@ using namespace facebook::react;
     CTRunGetStringIndices(run, CFRangeMake(0, 0), indices);
     CTFontRef runFont = (CTFontRef)CFDictionaryGetValue(CTRunGetAttributes(run), kCTFontAttributeName);
     CTFontGetAdvancesForGlyphs(runFont, kCTFontOrientationHorizontal, glyphs, advances, runGlyphCount);
-    CFIndex nextOrEndRunIndex = n;
-    if (ri + 1 < runEnd) {
-      CTRunRef nextRun = (CTRunRef)CFArrayGetValueAtIndex(runs, ri + 1);
-      CFIndex nextRunGlyphCount = CTRunGetGlyphCount(nextRun);
-      CFIndex nextIndices[nextRunGlyphCount];
-      CTRunGetStringIndices(nextRun, CFRangeMake(0, 0), nextIndices);
-      nextOrEndRunIndex = nextIndices[0];
-    }
+    CFRange runRange = CTRunGetStringRange(run);
+    CFIndex runEndIndex = runRange.location + runRange.length;
 
     for (CFIndex g = 0; g < runGlyphCount; g++) {
       CGGlyph glyph = glyphs[g];
@@ -984,7 +978,12 @@ using namespace facebook::react;
         continue;
       }
 
-      CFIndex endIndex = g + 1 == runGlyphCount ? nextOrEndRunIndex : indices[g + 1];
+      CFIndex endIndex = runEndIndex;
+      for (CFIndex i = 0; i < runGlyphCount; i++) {
+        if (indices[i] > currIndex && indices[i] < endIndex) {
+          endIndex = indices[i];
+        }
+      }
       while (++currIndex < endIndex) {
         // Skip rendering other grapheme clusters of ligatures (already rendered),
         // And, make sure to increment index positions by making gc.next() calls.
@@ -1047,11 +1046,15 @@ using namespace facebook::react;
       CGFloat width = box.size.width;
 
       if (width == 0) { // Render unicode emoji
-        RNSVGTextView *emojiLabel = [[RNSVGTextView alloc] init];
         CFIndex startIndex = indices[g];
         long len = MAX(1, endIndex - startIndex);
         NSRange range = NSMakeRange(startIndex, len);
         NSString *currChars = [str substringWithRange:range];
+        if ([currChars stringByTrimmingCharactersInSet:[NSCharacterSet controlCharacterSet]].length == 0) {
+          CGPathRelease(glyphPath);
+          continue;
+        }
+        RNSVGTextView *emojiLabel = [[RNSVGTextView alloc] init];
 #if TARGET_OS_OSX
         emojiLabel.string = currChars;
 #else
