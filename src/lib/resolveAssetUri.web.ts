@@ -31,12 +31,12 @@ function getAssetByID(assetId: number): PackagerAsset | undefined {
   if (publicAssetRegistry != null) {
     return publicAssetRegistry.getAssetByID(assetId);
   }
-  // Older react-native-web: fallback to @react-native/assets-registry, as before.
+  // Older react-native-web: fallback to the deeply imported registry.
   let registry: AssetRegistry | undefined;
   try {
-    registry = require('@react-native/assets-registry/registry');
+    registry = require('react-native-web/dist/modules/AssetRegistry');
   } catch {
-    // Not available in this bundle.
+    // Not available in this react-native-web version.
   }
   return registry?.getAssetByID(assetId);
 }
