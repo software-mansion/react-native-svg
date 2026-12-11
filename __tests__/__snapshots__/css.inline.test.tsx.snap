@@ -1,0 +1,663 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`inlineStyles attribute selectors 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "fill": "red",
+        "style": Object {
+          "stroke": "green",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "y x",
+        "style": Object {
+          "opacity": "0.1",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "id": "prefoo",
+        "style": Object {
+          "opacity": "0.2",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "id": "barfix",
+        "style": Object {
+          "opacity": "0.3",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "id": "amidb",
+        "style": Object {
+          "opacity": "0.4",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "strokeWidth": 3,
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles broken stylesheet 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "fill": "red",
+        },
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles case sensitive xml tag names 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "opacity": "0.1",
+        },
+      },
+      "tag": "linearGradient",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles combinators 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [],
+              "props": Object {
+                "style": Object {
+                  "fill": "red",
+                },
+              },
+              "tag": "rect",
+            },
+          ],
+          "props": Object {},
+          "tag": "g",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "style": Object {
+              "fill": "blue",
+            },
+          },
+          "tag": "circle",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "style": Object {
+              "fill": "red",
+            },
+          },
+          "tag": "rect",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "style": Object {
+              "fill": "blue",
+              "stroke": "green",
+            },
+          },
+          "tag": "circle",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {},
+          "tag": "line",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "style": Object {
+              "stroke": "pink",
+            },
+          },
+          "tag": "ellipse",
+        },
+      ],
+      "props": Object {},
+      "tag": "g",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {},
+      "tag": "circle",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles comments and CDATA 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "fill": "red",
+        },
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles css variables 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "a",
+        "style": Object {
+          "fill": "var(--main)",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "b",
+        "style": Object {
+          "stroke": "var(--missing, blue)",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "c",
+        "style": Object {
+          "fill": "var(--spaced)",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "fill": "red",
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "stroke": "green",
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "fill": "red",
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles escaped and selector lists 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "a:b",
+        "style": Object {
+          "fill": "red",
+          "stroke": "blue",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "stroke": "blue",
+        },
+      },
+      "tag": "circle",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "stroke": "blue",
+        },
+      },
+      "tag": "ellipse",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles functional pseudo-classes 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [
+        Object {
+          "children": Array [],
+          "props": Object {},
+          "tag": "rect",
+        },
+      ],
+      "props": Object {},
+      "tag": "g",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "w",
+      },
+      "tag": "circle",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles important and inline style priority 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "a",
+        "style": Object {
+          "fill": "green",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "b",
+        "style": Object {
+          "fill": "blue",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "c",
+        "style": Object {
+          "stroke": "green",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "d",
+        "style": Object {
+          "opacity": "0.1",
+          "strokeWidth": "3",
+        },
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles invalid selectors and declarations are skipped 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "fill": "blue",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "fill": "green",
+        },
+      },
+      "tag": "circle",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles media queries and other at-rules 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "s p w sw all sup plain",
+        "style": Object {
+          "fill": "blue",
+        },
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles multiple style elements and foreignObject 1`] = `
+Object {
+  "children": Array [
+    Object {
+      "children": Array [
+        "rect { fill: red }",
+      ],
+      "props": Object {},
+      "tag": "style",
+    },
+    Object {
+      "children": Array [
+        ".a { stroke: blue }",
+      ],
+      "props": Object {},
+      "tag": "style",
+    },
+    Object {
+      "children": Array [
+        Object {
+          "children": Array [
+            "rect { fill: black }",
+          ],
+          "props": Object {},
+          "tag": "style",
+        },
+      ],
+      "props": Object {},
+      "tag": "foreignObject",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "a",
+        "style": Object {
+          "fill": "red",
+          "stroke": "blue",
+        },
+      },
+      "tag": "rect",
+    },
+  ],
+  "props": Object {},
+  "tag": "svg",
+}
+`;
+
+exports[`inlineStyles non-matching pseudo-classes and pseudo-elements are dropped 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "a",
+        "style": Object {
+          "stroke": "black",
+        },
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles specificity and source order 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [
+        Object {
+          "children": Array [],
+          "props": Object {
+            "className": "c d",
+            "id": "id",
+            "style": Object {
+              "fill": "red",
+              "opacity": "0.1",
+            },
+          },
+          "tag": "rect",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "className": "c d",
+            "style": Object {
+              "fill": "blue",
+              "opacity": "0.1",
+            },
+          },
+          "tag": "rect",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "className": "c",
+            "style": Object {
+              "fill": "green",
+              "opacity": "0.1",
+            },
+          },
+          "tag": "rect",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "style": Object {
+              "fill": "black",
+              "opacity": "0.2",
+            },
+          },
+          "tag": "rect",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "className": "e f",
+            "style": Object {
+              "fill": "black",
+              "opacity": "0.2",
+              "stroke": "blue",
+            },
+          },
+          "tag": "rect",
+        },
+      ],
+      "props": Object {},
+      "tag": "g",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles structural pseudo-classes 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [
+        Object {
+          "children": Array [],
+          "props": Object {},
+          "tag": "rect",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {},
+          "tag": "circle",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {
+            "className": "skip",
+          },
+          "tag": "circle",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {},
+          "tag": "circle",
+        },
+        Object {
+          "children": Array [],
+          "props": Object {},
+          "tag": "rect",
+        },
+      ],
+      "props": Object {},
+      "tag": "g",
+    },
+    Object {
+      "children": Array [
+        Object {
+          "children": Array [],
+          "props": Object {},
+          "tag": "line",
+        },
+      ],
+      "props": Object {},
+      "tag": "g",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {},
+      "tag": "g",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {},
+      "tag": "ellipse",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {},
+      "tag": "ellipse",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles type, class, id and universal selectors 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "a",
+        "id": "b",
+        "style": Object {
+          "fill": "red",
+          "opacity": "0.5",
+          "stroke": "blue",
+          "strokeWidth": "2",
+        },
+      },
+      "tag": "rect",
+    },
+    Object {
+      "children": Array [],
+      "props": Object {
+        "style": Object {
+          "strokeWidth": "2",
+        },
+      },
+      "tag": "circle",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
+
+exports[`inlineStyles value serialization 1`] = `
+Object {
+  "result": Array [
+    Object {
+      "children": Array [],
+      "props": Object {
+        "className": "a",
+        "style": Object {
+          "fill": "url(#grad)",
+          "fontFamily": "\\"Helvetica Neue\\", sans-serif",
+          "stroke": "RGBA(0, 0, 0, .5)",
+          "strokeDasharray": "1  2   3",
+          "transform": "translate(10px, 20px)",
+        },
+      },
+      "tag": "rect",
+    },
+  ],
+  "warnings": Array [],
+}
+`;
