@@ -23,7 +23,10 @@ import type {
   Selector,
   SelectorList,
 } from 'css-tree';
-import csstree, { List } from 'css-tree';
+// css-tree's default ESM entry (lib/) uses `export * as` syntax, which
+// @react-native/babel-preset cannot compile, so use the self-contained build.
+import * as csstree from 'css-tree/dist/csstree.esm';
+import { List } from 'css-tree/dist/csstree.esm';
 import type { Options } from 'css-select';
 import cssSelect from 'css-select';
 
@@ -71,9 +74,9 @@ function getText(_node: XmlAST | string): string {
 
 // get the attribute value
 // getAttributeValue: ( elem:ElementNode, name:String ) => value:String
-// returns null when attribute doesn't exist
-function getAttributeValue(elem: XmlAST, name: string): string {
-  return (elem.props[name] || null) as string;
+// returns undefined when attribute doesn't exist
+function getAttributeValue(elem: XmlAST, name: string): string | undefined {
+  return (elem.props[name] || undefined) as string | undefined;
 }
 
 // takes an array of nodes, and removes any duplicates, as well as any nodes
@@ -111,18 +114,6 @@ function removeSubsets(nodes: Array<XmlAST | string>): Array<XmlAST | string> {
   return nodes;
 }
 
-// does at least one of passed element nodes pass the test predicate?
-function existsOne(
-  predicate: (v: XmlAST) => boolean,
-  elems: Array<XmlAST | string>
-): boolean {
-  return elems.some(
-    (elem) =>
-      typeof elem === 'object' &&
-      (predicate(elem) || existsOne(predicate, elem.children))
-  );
-}
-
 /*
   get the siblings of the node. Note that unlike jQuery's `siblings` method,
   this is expected to include the current node as well
@@ -137,64 +128,12 @@ function hasAttrib(elem: XmlAST, name: string): boolean {
   return Object.prototype.hasOwnProperty.call(elem.props, name);
 }
 
-// finds the first node in the array that matches the test predicate, or one
-// of its children
-function findOne(
-  predicate: (v: XmlAST) => boolean,
-  elems: Array<XmlAST | string>
-): XmlAST | null {
-  let elem: XmlAST | null = null;
-
-  for (let i = 0, l = elems.length; i < l && !elem; i++) {
-    const node = elems[i];
-    if (typeof node === 'string') {
-      /* empty */
-    } else if (predicate(node)) {
-      elem = node;
-    } else {
-      const { children } = node;
-      if (children.length !== 0) {
-        elem = findOne(predicate, children);
-      }
-    }
-  }
-
-  return elem;
-}
-
-// finds all of the element nodes in the array that match the test predicate,
-// as well as any of their children that match it
-function findAll(
-  predicate: (v: XmlAST) => boolean,
-  nodes: Array<XmlAST | string>,
-  result: Array<XmlAST> = []
-): Array<XmlAST> {
-  for (let i = 0, j = nodes.length; i < j; i++) {
-    const node = nodes[i];
-    if (typeof node !== 'object') {
-      continue;
-    }
-    if (predicate(node)) {
-      result.push(node);
-    }
-    const { children } = node;
-    if (children.length !== 0) {
-      findAll(predicate, children, result);
-    }
-  }
-
-  return result;
-}
-
 const cssSelectOpts: Options<XmlAST | string, XmlAST> = {
   xmlMode: true,
   adapter: {
     removeSubsets,
-    existsOne,
     getSiblings,
     hasAttrib,
-    findOne,
-    findAll,
     isTag,
     getParent,
     getChildren,
@@ -232,7 +171,7 @@ function flattenToSelectors(cssAst: CssNode, selectors: FlatSelectorList) {
         return;
       }
       const atrule = this.atrule;
-      (prelude as SelectorList).children.each((node, item) => {
+      (prelude as SelectorList).children.forEach((node, item) => {
         const { children } = node as Selector;
         const pseudos: FlatPseudoSelectorList = [];
         selectors.push({
@@ -241,7 +180,7 @@ function flattenToSelectors(cssAst: CssNode, selectors: FlatSelectorList) {
           rule,
           pseudos,
         });
-        children.each(({ type: childType }, pseudoItem, list) => {
+        children.forEach(({ type: childType }, pseudoItem, list) => {
           if (
             childType === 'PseudoClassSelector' ||
             childType === 'PseudoElementSelector'
@@ -270,7 +209,7 @@ function filterByMqs(selectors: FlatSelectorList) {
     }
     const { name, prelude } = atrule;
     const atPrelude = prelude as AtrulePrelude;
-    const first = atPrelude && atPrelude.children.first();
+    const first = atPrelude && atPrelude.children.first;
     const mq = first && first.type === 'MediaQueryList';
     const query = mq ? csstree.generate(atPrelude) : name;
     return useMqs.includes(query);
@@ -318,11 +257,11 @@ function specificity(selector: Selector): Specificity {
   let B = 0;
   let C = 0;
 
-  selector.children.each(function walk(node: CssNode) {
+  selector.children.forEach(function walk(node: CssNode) {
     switch (node.type) {
       case 'SelectorList':
       case 'Selector':
-        node.children.each(walk);
+        node.children.forEach(walk);
         break;
 
       case 'IdSelector':
@@ -338,7 +277,7 @@ function specificity(selector: Selector): Specificity {
         switch (node.name.toLowerCase()) {
           case 'not': {
             const children = (node as PseudoClassSelector).children;
-            children && children.each(walk);
+            children && children.forEach(walk);
             break;
           }
           case 'before':
@@ -519,7 +458,7 @@ function CSSStyleDeclaration(ast: XmlAST) {
       styles,
       declarationParseProps
     ) as DeclarationList;
-    declarations.children.each((node) => {
+    declarations.children.forEach((node) => {
       try {
         const { property, value, important } = node as Declaration;
         const name = property.trim();
