@@ -521,6 +521,9 @@ UInt32 saturate(CGFloat value)
 
   if (_vectorEffect == kRNSVGVectorEffectNonScalingStroke) {
     path = CGPathCreateCopyByTransformingPath(path, &svgToClientTransform);
+    if (path) {
+      CFAutorelease(path);
+    }
     CGContextConcatCTM(context, CGAffineTransformInvert(svgToClientTransform));
   }
 
