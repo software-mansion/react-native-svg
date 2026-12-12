@@ -1,3 +1,12 @@
+import com.android.build.gradle.tasks.ExternalNativeBuildJsonTask
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
+
 buildscript {
     // The Android Gradle plugin is only required when opening the android folder stand-alone.
     // This avoids unnecessary downloads and potential conflicts when the library is included as a
@@ -144,4 +153,53 @@ dependencies {
         exclude group: 'com.facebook.soloader'
     }
     implementation("com.facebook.fresco:middleware:${FRESCO_VERSION}")
+}
+
+@DisableCachingByDefault(because = "Records local absolute codegen path for the consuming app's CMake build")
+abstract class WriteRNSVGCodegenDirTask extends DefaultTask {
+    @Input
+    abstract Property<String> getCodegenJniDirPath()
+
+    @OutputFile
+    abstract RegularFileProperty getOutputFile()
+
+    @TaskAction
+    void writeFile() {
+        def target = outputFile.get().asFile
+        target.parentFile.mkdirs()
+        target.setText(codegenJniDirPath.get().replace('\\', '/'), 'UTF-8')
+    }
+}
+
+if (isNewArchitectureEnabled() && project != rootProject) {
+    // android/src/main/jni/CMakeLists.txt is included from the consuming app's CMake build via
+    // React Native autolinking (not from this library's own externalNativeBuild), so a
+    // library-level CMake -D argument does not reach it. Write the resolved codegen JNI directory
+    // (from layout.buildDirectory) into each Android application project's build directory, which
+    // React Native passes to the app's CMake build as PROJECT_BUILD_DIR.
+    def codegenJniDirPathProvider = layout.buildDirectory
+            .dir("generated/source/codegen/jni")
+            .map { it.asFile.absolutePath }
+
+    rootProject.allprojects { targetProject ->
+        targetProject.pluginManager.withPlugin("com.android.application") {
+            def writeCodegenDirTask = targetProject.tasks.register(
+                    "writeRNSVGCodegenDir",
+                    WriteRNSVGCodegenDirTask
+            ) { task ->
+                task.codegenJniDirPath.set(codegenJniDirPathProvider)
+                task.outputFile.set(
+                        targetProject.layout.buildDirectory.file("generated/rnsvg/codegen-jni-dir.txt")
+                )
+            }
+
+            targetProject.tasks.configureEach { task ->
+                if (task.name == "preBuild"
+                        || task.name.startsWith("configureCMake")
+                        || task instanceof ExternalNativeBuildJsonTask) {
+                    task.dependsOn(writeCodegenDirTask)
+                }
+            }
+        }
+    }
 }
