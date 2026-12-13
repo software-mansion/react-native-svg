@@ -7,6 +7,7 @@
  */
 
 #import "RNSVGPainter.h"
+#import <math.h>
 #import "RNSVGPattern.h"
 #import "RNSVGViewBox.h"
 
@@ -24,6 +25,7 @@
 {
   if ((self = [super init])) {
     _points = pointsArray;
+    _transform = CGAffineTransformIdentity;
   }
   return self;
 }
@@ -126,14 +128,12 @@ void PatternFunction(void *info, CGContextRef context)
                                                                align:_pattern.align
                                                          meetOrSlice:_pattern.meetOrSlice];
     CGContextConcatCTM(context, _viewBoxTransform);
-  }
-
-  if (_painter.useObjectBoundingBoxForContentUnits) {
+  } else if (_painter.useObjectBoundingBoxForContentUnits) {
     CGRect bounds = _painter.bounds;
     CGContextConcatCTM(context, CGAffineTransformMakeScale(bounds.size.width, bounds.size.height));
   }
 
-  [_pattern renderTo:context rect:rect];
+  [_pattern renderLayerTo:context rect:rect];
 }
 
 - (CGFloat)getVal:(RNSVGLength *)length relative:(CGFloat)relative
@@ -148,42 +148,80 @@ void PatternFunction(void *info, CGContextRef context)
   CGRect rect = [self getPaintRect:context bounds:bounds];
   CGFloat height = CGRectGetHeight(rect);
   CGFloat width = CGRectGetWidth(rect);
+  CGFloat offsetX = CGRectGetMinX(rect);
+  CGFloat offsetY = CGRectGetMinY(rect);
 
   CGFloat x = [self getVal:[_points objectAtIndex:0] relative:width];
   CGFloat y = [self getVal:[_points objectAtIndex:1] relative:height];
   CGFloat w = [self getVal:[_points objectAtIndex:2] relative:width];
   CGFloat h = [self getVal:[_points objectAtIndex:3] relative:height];
 
-  CGAffineTransform viewbox = [self.pattern.svgView getViewBoxTransform];
+  if (w <= 0 || h <= 0 || !self.pattern.svgView) {
+    return;
+  }
+
+  RNSVGSvgView *rootSvgView = self.pattern.svgView;
+  while ([rootSvgView.superview isKindOfClass:[RNSVGNode class]]) {
+    RNSVGSvgView *parentSvgView = ((RNSVGNode *)rootSvgView.superview).svgView;
+    if (!parentSvgView) {
+      break;
+    }
+    rootSvgView = parentSvgView;
+  }
+
 #if TARGET_OS_OSX
-  // This is needed because macOS and iOS have different conventions for where the origin is.
-  // For macOS, it's in the bottom-left corner. For iOS, it's in the top-left corner.
-  viewbox = CGAffineTransformScale(viewbox, 1, -1);
+  // On macOS, a flipped NSView / image context flips initialCTM vertically relative to the
+  // unflipped base CTM, while preserving the backing scale factor.
+  CGAffineTransform initialCTM = rootSvgView.initialCTM;
+  CGAffineTransform invBaseCTM = (initialCTM.d < 0 && initialCTM.a > 0)
+      ? CGAffineTransformInvert(CGAffineTransformMake(initialCTM.a, 0, 0, -initialCTM.d, 0, 0))
+      : rootSvgView.invInitialCTM;
+  CGAffineTransform userToBaseCTM = CGAffineTransformConcat(CGContextGetCTM(context), invBaseCTM);
+#else
+  CGAffineTransform userToBaseCTM = CGAffineTransformConcat(CGContextGetCTM(context), rootSvgView.invInitialCTM);
 #endif // TARGET_OS_OSX
-  CGRect newBounds = CGRectMake(x, y, w, h);
-  CGSize size = newBounds.size;
+
+  // CGPatternCreate maps pattern space to the context's base space.
+  // Chain: tile-local [0, w]x[0, h] -> pattern space (offsetX+x, offsetY+y) -> user space (_transform) -> base space.
+  CGAffineTransform tileOrigin = CGAffineTransformMakeTranslation(offsetX + x, offsetY + y);
+  CGAffineTransform patternToUser = CGAffineTransformConcat(tileOrigin, _transform);
+  CGAffineTransform matrix = CGAffineTransformConcat(patternToUser, userToBaseCTM);
+
+  CGFloat det = matrix.a * matrix.d - matrix.b * matrix.c;
+  if (!isfinite(det) || det == 0) {
+    return;
+  }
+
+  CGRect tileBounds = CGRectMake(0, 0, w, h);
   self.useObjectBoundingBoxForContentUnits = _useContentObjectBoundingBox;
-  self.paintBounds = newBounds;
-  self.bounds = rect;
+  self.paintBounds = tileBounds;
+  self.bounds = bounds;
 
   const CGPatternCallbacks callbacks = {0, &PatternFunction, NULL};
   CGColorSpaceRef patternSpace = CGColorSpaceCreatePattern(NULL);
   CGContextSetFillColorSpace(context, patternSpace);
   CGColorSpaceRelease(patternSpace);
 
-  CGPatternRef pattern = CGPatternCreate(
 #if TARGET_OS_OSX
-      (__bridge_retained void *_Nullable)(self),
+  void *info = (__bridge_retained void *_Nullable)(self);
 #else
-      (__bridge void *_Nullable)(self),
+  void *info = (__bridge void *_Nullable)(self);
 #endif
-      newBounds,
-      viewbox,
-      size.width,
-      size.height,
+  CGPatternRef pattern = CGPatternCreate(
+      info,
+      tileBounds,
+      matrix,
+      w,
+      h,
       kCGPatternTilingConstantSpacing,
       true,
       &callbacks);
+  if (pattern == NULL) {
+#if TARGET_OS_OSX
+    CFRelease(info);
+#endif
+    return;
+  }
   CGFloat alpha = 1.0;
   CGContextSetFillPattern(context, pattern, &alpha);
   CGPatternRelease(pattern);

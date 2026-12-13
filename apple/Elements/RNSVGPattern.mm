@@ -34,6 +34,7 @@ using namespace facebook::react;
   if (self = [super initWithFrame:frame]) {
     static const auto defaultProps = std::make_shared<const RNSVGPatternProps>();
     _props = defaultProps;
+    _patternTransform = CGAffineTransformIdentity;
   }
   return self;
 }
@@ -76,6 +77,8 @@ using namespace facebook::react;
         newProps.patternTransform.at(3),
         newProps.patternTransform.at(4),
         newProps.patternTransform.at(5));
+  } else {
+    self.patternTransform = CGAffineTransformIdentity;
   }
   self.minX = newProps.minX;
   self.minY = newProps.minY;
@@ -96,7 +99,7 @@ using namespace facebook::react;
   _patternheight = nil;
   _patternwidth = nil;
   _patternUnits = kRNSVGUnitsObjectBoundingBox;
-  _patternContentUnits = kRNSVGUnitsObjectBoundingBox;
+  _patternContentUnits = kRNSVGUnitsUserSpaceOnUse;
   _patternTransform = CGAffineTransformIdentity;
 
   _minX = 0;
@@ -119,6 +122,12 @@ using namespace facebook::react;
 - (RNSVGPlatformView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event
 {
   return nil;
+}
+
+- (void)renderTo:(CGContextRef)context rect:(CGRect)rect
+{
+  self.dirty = false;
+  // Do not render Pattern directly; it is rendered via RNSVGPainter
 }
 
 - (void)parseReference
@@ -200,6 +209,10 @@ using namespace facebook::react;
 
 - (void)setPatternTransform:(CGAffineTransform)patternTransform
 {
+  if (CGAffineTransformEqualToTransform(patternTransform, _patternTransform)) {
+    return;
+  }
+
   _patternTransform = patternTransform;
   [self invalidate];
 }

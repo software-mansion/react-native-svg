@@ -47,15 +47,17 @@ export default class Pattern extends Shape<PatternProps> {
       children,
       viewBox,
       preserveAspectRatio,
+      ...transformProps
     } = props;
-    const matrix = extractTransform(patternTransform || transform || props);
+    const matrix = extractTransform(
+      patternTransform || transform || transformProps
+    );
     const patternProps = {
       x,
       y,
       width,
       height,
       name: id,
-      matrix,
       patternTransform: matrix,
       patternUnits: (patternUnits && units[patternUnits]) || 0,
       patternContentUnits: patternContentUnits ? units[patternContentUnits] : 1,
