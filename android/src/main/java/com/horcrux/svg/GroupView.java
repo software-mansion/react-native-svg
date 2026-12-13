@@ -11,6 +11,7 @@ package com.horcrux.svg;
 import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -30,13 +31,29 @@ import javax.annotation.Nullable;
 class GroupView extends RenderableView {
   @Nullable ReadableMap mFont;
   private GlyphContext mGlyphContext;
-  private Bitmap mLayerBitmap;
-  private Canvas mLayerCanvas;
+  private @Nullable Bitmap mLayerBitmap;
+  private @Nullable Canvas mLayerCanvas;
   private final Paint mLayerPaint;
 
   public GroupView(ReactContext reactContext) {
     super(reactContext);
     mLayerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+  }
+
+  private void releaseLayerBitmap() {
+    if (mLayerBitmap != null) {
+      if (!mLayerBitmap.isRecycled()) {
+        mLayerBitmap.recycle();
+      }
+      mLayerBitmap = null;
+    }
+    mLayerCanvas = null;
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    super.onDetachedFromWindow();
+    releaseLayerBitmap();
   }
 
   public void setFont(Dynamic dynamic) {
@@ -95,22 +112,31 @@ class GroupView extends RenderableView {
     final GroupView self = this;
     final RectF groupRect = new RectF();
 
-    if (mOpacity != 1) {
-      if (mLayerBitmap == null) {
-        mLayerBitmap =
-            Bitmap.createBitmap(canvas.getWidth(), canvas.getHeight(), Bitmap.Config.ARGB_8888);
+    final Canvas targetCanvas;
+    final int width = canvas.getWidth();
+    final int height = canvas.getHeight();
+    final boolean useOffscreenLayer = mOpacity < 1 && width > 0 && height > 0;
+    int layerSaveCount = 0;
+
+    if (useOffscreenLayer) {
+      if (mLayerBitmap == null
+          || mLayerBitmap.isRecycled()
+          || mLayerCanvas == null
+          || mLayerBitmap.getWidth() != width
+          || mLayerBitmap.getHeight() != height) {
+        releaseLayerBitmap();
+        mLayerBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         mLayerCanvas = new Canvas(mLayerBitmap);
       } else {
-        mLayerBitmap.recycle();
-        mLayerBitmap =
-            Bitmap.createBitmap(canvas.getWidth(), canvas.getHeight(), Bitmap.Config.ARGB_8888);
-        mLayerCanvas.setBitmap(mLayerBitmap);
+        mLayerBitmap.eraseColor(Color.TRANSPARENT);
       }
       // Copy current matrix from original canvas
-      mLayerCanvas.save();
+      layerSaveCount = mLayerCanvas.save();
       mLayerCanvas.setMatrix(canvas.getMatrix());
+      targetCanvas = mLayerCanvas;
     } else {
-      mLayerCanvas = canvas;
+      releaseLayerBitmap();
+      targetCanvas = canvas;
     }
 
     elements = new ArrayList<>();
@@ -129,15 +155,15 @@ class GroupView extends RenderableView {
           ((RenderableView) node).mergeProperties(self);
         }
 
-        int count = node.saveAndSetupCanvas(mLayerCanvas, mCTM);
-        node.render(mLayerCanvas, paint, opacity);
+        int count = node.saveAndSetupCanvas(targetCanvas, mCTM);
+        node.render(targetCanvas, paint, opacity);
         RectF r = node.getClientRect();
 
         if (r != null) {
           groupRect.union(r);
         }
 
-        node.restoreCanvas(mLayerCanvas, count);
+        node.restoreCanvas(targetCanvas, count);
 
         if (node instanceof RenderableView) {
           ((RenderableView) node).resetProperties();
@@ -167,12 +193,12 @@ class GroupView extends RenderableView {
       }
     }
 
-    if (mOpacity != 1) {
+    if (useOffscreenLayer) {
       // Restore copied canvas and temporary reset original canvas matrix to draw bitmap 1:1
-      mLayerCanvas.restore();
+      mLayerCanvas.restoreToCount(layerSaveCount);
       int saveCount = canvas.save();
       canvas.setMatrix(null);
-      mLayerPaint.setAlpha((int) (mOpacity * 255));
+      mLayerPaint.setAlpha((int) (Math.max(0f, mOpacity) * 255));
       if (mLayerBitmap != null) {
         canvas.drawBitmap(mLayerBitmap, 0, 0, mLayerPaint);
       }
