@@ -104,6 +104,12 @@ using namespace facebook::react;
   return nil;
 }
 
+- (void)renderTo:(__unused CGContextRef)context rect:(__unused CGRect)rect
+{
+  self.dirty = false;
+  // Marker should not be rendered directly; it is rendered via renderMarker:rect:position:strokeWidth:
+}
+
 - (void)parseReference
 {
   self.dirty = false;

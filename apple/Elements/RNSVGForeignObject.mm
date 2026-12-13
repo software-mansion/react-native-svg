@@ -7,6 +7,7 @@
  */
 #import "RNSVGForeignObject.h"
 #import "RNSVGClipPath.h"
+#import "RNSVGMarker.h"
 #import "RNSVGMask.h"
 #import "RNSVGNode.h"
 
@@ -117,7 +118,8 @@ using namespace facebook::react;
   __block CGRect bounds = CGRectNull;
 
   [self traverseSubviews:^(RNSVGView *node) {
-    if ([node isKindOfClass:[RNSVGMask class]] || [node isKindOfClass:[RNSVGClipPath class]]) {
+    if ([node isKindOfClass:[RNSVGMask class]] || [node isKindOfClass:[RNSVGClipPath class]] ||
+        [node isKindOfClass:[RNSVGMarker class]]) {
       // no-op
     } else if ([node isKindOfClass:[RNSVGNode class]]) {
       RNSVGNode *svgNode = (RNSVGNode *)node;

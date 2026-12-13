@@ -8,6 +8,7 @@
 
 #import "RNSVGGroup.h"
 #import "RNSVGClipPath.h"
+#import "RNSVGMarker.h"
 #import "RNSVGMask.h"
 
 #ifdef RCT_NEW_ARCH_ENABLED
@@ -87,7 +88,8 @@ using namespace facebook::react;
   __block CGRect bounds = CGRectNull;
 
   [self traverseSubviews:^(RNSVGView *node) {
-    if ([node isKindOfClass:[RNSVGMask class]] || [node isKindOfClass:[RNSVGClipPath class]]) {
+    if ([node isKindOfClass:[RNSVGMask class]] || [node isKindOfClass:[RNSVGClipPath class]] ||
+        [node isKindOfClass:[RNSVGMarker class]]) {
       [(RNSVGRenderable *)node mergeProperties:self];
     } else if ([node isKindOfClass:[RNSVGNode class]]) {
       RNSVGNode *svgNode = (RNSVGNode *)node;
@@ -205,7 +207,8 @@ using namespace facebook::react;
   }
   CGMutablePathRef __block path = CGPathCreateMutable();
   [self traverseSubviews:^(RNSVGNode *node) {
-    if ([node isKindOfClass:[RNSVGNode class]] && ![node isKindOfClass:[RNSVGMask class]]) {
+    if ([node isKindOfClass:[RNSVGNode class]] && ![node isKindOfClass:[RNSVGMask class]] &&
+        ![node isKindOfClass:[RNSVGMarker class]]) {
       CGAffineTransform transform = node.matrix;
       CGPathAddPath(path, &transform, [node getPath:context]);
       CGPathAddPath(path, &transform, [node markerPath]);
@@ -253,7 +256,7 @@ using namespace facebook::react;
 
   for (RNSVGView *node in [self.subviews reverseObjectEnumerator]) {
     if ([node isKindOfClass:[RNSVGNode class]]) {
-      if ([node isKindOfClass:[RNSVGMask class]]) {
+      if ([node isKindOfClass:[RNSVGMask class]] || [node isKindOfClass:[RNSVGMarker class]]) {
         continue;
       }
       RNSVGNode *svgNode = (RNSVGNode *)node;
