@@ -168,8 +168,14 @@ export function transformToMatrix(
           transform as TransformsStyleArray
         );
 
-        const t = parse(stringifiedTransform);
-        append(t[0], t[3], t[1], t[4], t[2], t[5]);
+        try {
+          const t = parse(stringifiedTransform);
+          if (t) {
+            append(t[0], t[3], t[1], t[4], t[2], t[5]);
+          }
+        } catch (e) {
+          console.error(e);
+        }
       }
     } else if (typeof transform === 'string') {
       try {
@@ -191,13 +197,19 @@ export function transformToMatrix(
 export default function extractTransform(
   props: TransformProps | TransformProps['transform']
 ): ColumnMajorTransformMatrix | null {
-  if (Array.isArray(props) && typeof props[0] === 'number') {
-    return props as ColumnMajorTransformMatrix;
+  if (Array.isArray(props)) {
+    if (props.length === 0) {
+      return null;
+    }
+    if (typeof props[0] === 'number') {
+      return props as ColumnMajorTransformMatrix;
+    }
+    return transformToMatrix(null, props);
   }
   if (typeof props === 'string') {
     try {
       const t = parse(props);
-      return [t[0], t[3], t[1], t[4], t[2], t[5]];
+      return t ? [t[0], t[3], t[1], t[4], t[2], t[5]] : null;
     } catch (e) {
       console.error(e);
       return identity;
@@ -228,6 +240,8 @@ const getAngleValueInDeg = (angle: string) => {
   if (angle.endsWith('deg')) {
     return parseFloat(angle);
   }
+  const value = parseFloat(angle);
+  return isNaN(value) ? undefined : value;
 };
 
 export function stringifyTransformArrayProps(
