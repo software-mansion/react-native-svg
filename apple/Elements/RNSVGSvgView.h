@@ -67,7 +67,9 @@
 
 - (CGRect)getContextBounds;
 
+#if !(defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX)
 - (void)drawRect:(CGRect)rect;
+#endif
 
 - (void)drawToContext:(CGContextRef)context withRect:(CGRect)rect;
 
