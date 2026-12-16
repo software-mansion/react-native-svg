@@ -23,6 +23,35 @@
 #import "RNSVGUIKit.h"
 #endif // macOS]
 
+#if defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+@interface RNSVGSvgView ()
+- (void)drawCanvasInRect:(CGRect)rect;
+@end
+
+@interface RNSVGSvgCanvasView : UIView <RNSVGContainer>
+@property (nonatomic, weak) RNSVGSvgView *svgView;
+@end
+
+@implementation RNSVGSvgCanvasView
+
+- (void)drawRect:(CGRect)rect
+{
+  [self.svgView drawCanvasInRect:rect];
+}
+
+- (void)invalidate
+{
+  [self.svgView invalidate];
+}
+
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event
+{
+  return nil;
+}
+
+@end
+#endif // defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+
 @implementation RNSVGSvgView {
   NSMutableDictionary<NSString *, RNSVGNode *> *_clipPaths;
   NSMutableDictionary<NSString *, RNSVGNode *> *_templates;
@@ -32,6 +61,9 @@
   NSMutableDictionary<NSString *, RNSVGFilter *> *_filters;
   CGAffineTransform _invViewBoxTransform;
   bool rendered;
+#if defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+  RNSVGSvgCanvasView *_canvasView;
+#endif
 }
 
 #if TARGET_OS_OSX && defined(RCT_NEW_ARCH_ENABLED)
@@ -55,20 +87,29 @@ using namespace facebook::react;
 - (instancetype)initWithFrame:(CGRect)frame
 {
   if (self = [super initWithFrame:frame]) {
+    rendered = false;
+#if defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+    static const auto defaultProps = std::make_shared<const RNSVGSvgViewProps>();
+    _props = defaultProps;
+    self.opaque = NO;
+    _canvasView = [[RNSVGSvgCanvasView alloc] initWithFrame:self.bounds];
+    _canvasView.svgView = self;
+    _canvasView.opaque = NO;
+    _canvasView.backgroundColor = [UIColor clearColor];
+    _canvasView.contentMode = UIViewContentModeRedraw;
+    _canvasView.isAccessibilityElement = NO;
+    [self addSubview:_canvasView];
+#else
 #if !TARGET_OS_OSX // Not available on macOS
     // This is necessary to ensure that [self setNeedsDisplay] actually triggers
     // a redraw when our parent transitions between hidden and visible.
     self.contentMode = UIViewContentModeRedraw;
 #endif // TARGET_OS_OSX
-    rendered = false;
 #ifdef RCT_NEW_ARCH_ENABLED
     static const auto defaultProps = std::make_shared<const RNSVGSvgViewProps>();
     _props = defaultProps;
-#if !TARGET_OS_OSX // On macOS, views are transparent by default
-    // TODO: think if we can do it better
-    self.opaque = NO;
-#endif // TARGET_OS_OSX
 #endif // RCT_NEW_ARCH_ENABLED
+#endif // defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
   }
   return self;
 }
@@ -102,7 +143,17 @@ using namespace facebook::react;
   if (RCTUIColorFromSharedColor(newProps.color)) {
     self.color = RCTUIColorFromSharedColor(newProps.color);
   }
+#if !TARGET_OS_OSX
+  Props::Shared superProps = props;
+  if (newProps.removeClippedSubviews) {
+    auto adjustedProps = std::make_shared<RNSVGSvgViewProps>(newProps);
+    adjustedProps->removeClippedSubviews = false;
+    superProps = adjustedProps;
+  }
+  [super updateProps:superProps oldProps:oldProps];
+#else
   [super updateProps:props oldProps:oldProps];
+#endif
 }
 
 - (void)prepareForRecycle
@@ -116,6 +167,7 @@ using namespace facebook::react;
   _bbHeight = 0;
   _align = nil;
   _meetOrSlice = kRNSVGVBMOSMeet;
+  _color = nil;
 
   _responsible = NO;
   _active = NO;
@@ -132,8 +184,45 @@ using namespace facebook::react;
   _filters = nil;
   _invViewBoxTransform = CGAffineTransformIdentity;
   rendered = NO;
+#if !TARGET_OS_OSX
+  _canvasView.layer.contents = nil;
+#endif
 }
 
+#if !TARGET_OS_OSX
+- (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics
+{
+  BOOL scaleChanged = _layoutMetrics.pointScaleFactor != layoutMetrics.pointScaleFactor;
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  if (!CGRectEqualToRect(_canvasView.frame, self.bounds)) {
+    _canvasView.frame = self.bounds;
+  }
+  if (scaleChanged) {
+    [_canvasView setNeedsDisplay];
+  }
+}
+
+- (void)layoutSubviews
+{
+  [super layoutSubviews];
+  if (!CGRectEqualToRect(_canvasView.frame, self.bounds)) {
+    _canvasView.frame = self.bounds;
+  }
+}
+
+- (void)mountChildComponentView:(RNSVGView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
+{
+  [_canvasView insertSubview:childComponentView atIndex:index];
+  [self invalidate];
+}
+
+- (void)unmountChildComponentView:(RNSVGView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
+{
+  [childComponentView removeFromSuperview];
+  [self invalidate];
+}
+#else
 - (void)mountChildComponentView:(RNSVGView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
 {
   [super mountChildComponentView:childComponentView index:index];
@@ -145,8 +234,18 @@ using namespace facebook::react;
   [super unmountChildComponentView:childComponentView index:index];
   [self invalidate];
 }
+#endif // !TARGET_OS_OSX
 
 #endif // RCT_NEW_ARCH_ENABLED
+
+- (NSArray<RNSVGPlatformView *> *)svgSubviews
+{
+#if defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+  return _canvasView.subviews;
+#else
+  return self.subviews;
+#endif
+}
 
 - (void)insertReactSubview:(RNSVGPlatformView *)subview atIndex:(NSInteger)atIndex
 {
@@ -172,7 +271,7 @@ using namespace facebook::react;
     return;
   }
   rendered = false;
-  for (__kindof RNSVGNode *node in self.subviews) {
+  for (__kindof RNSVGNode *node in self.svgSubviews) {
     if ([node isKindOfClass:[RNSVGNode class]]) {
       [node clearChildCache];
     }
@@ -191,7 +290,11 @@ using namespace facebook::react;
     rendered = false;
     return;
   }
+#if defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+  [_canvasView setNeedsDisplay];
+#else
   [self setNeedsDisplay];
+#endif
 }
 
 - (void)setColor:(RNSVGColor *)color
@@ -308,7 +411,7 @@ using namespace facebook::react;
     _viewBoxTransform = CGAffineTransformIdentity;
     _invViewBoxTransform = CGAffineTransformIdentity;
   }
-  for (RNSVGPlatformView *node in self.subviews) {
+  for (RNSVGPlatformView *node in self.svgSubviews) {
     if ([node isKindOfClass:[RNSVGNode class]]) {
       RNSVGNode *svg = (RNSVGNode *)node;
       if (svg.responsible && !self.responsible) {
@@ -323,7 +426,7 @@ using namespace facebook::react;
   }
 }
 
-- (void)drawRect:(CGRect)rect
+- (void)drawCanvasInRect:(CGRect)rect
 {
   RNSVGPlatformView *parent = self.superview;
   if ([parent isKindOfClass:[RNSVGNode class]]) {
@@ -335,9 +438,23 @@ using namespace facebook::react;
   _boundingBox = rect;
 #endif
   CGContextRef context = UIGraphicsGetCurrentContext();
+  if (context == NULL) {
+    return;
+  }
 
+#if defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+  [self drawToContext:context withRect:_canvasView.bounds];
+#else
   [self drawToContext:context withRect:[self bounds]];
+#endif
 }
+
+#if !(defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX)
+- (void)drawRect:(CGRect)rect
+{
+  [self drawCanvasInRect:rect];
+}
+#endif
 
 - (BOOL)pointInside:(CGPoint)point withEvent:(UIEvent *)event
 {
@@ -361,11 +478,25 @@ using namespace facebook::react;
   if (self.align) {
     transformed = CGPointApplyAffineTransform(transformed, _invViewBoxTransform);
   }
-  for (RNSVGNode *node in [self.subviews reverseObjectEnumerator]) {
-    if (![node isKindOfClass:[RNSVGNode class]]) {
+  for (RNSVGPlatformView *child in [self.svgSubviews reverseObjectEnumerator]) {
+    if ([child isKindOfClass:[RNSVGSvgView class]]) {
+      RNSVGSvgView *svgView = (RNSVGSvgView *)child;
+      CGPoint childPoint = [self convertPoint:point toView:svgView];
+#ifdef RCT_NEW_ARCH_ENABLED
+      RNSVGPlatformView *hitChild = [svgView betterHitTest:childPoint withEvent:event];
+#else
+      RNSVGPlatformView *hitChild = [svgView hitTest:childPoint withEvent:event];
+#endif
+      if (hitChild) {
+        return hitChild;
+      }
+      continue;
+    }
+    if (![child isKindOfClass:[RNSVGNode class]]) {
       continue;
     }
 
+    RNSVGNode *node = (RNSVGNode *)child;
     if (event) {
       node.active = NO;
     }
@@ -390,7 +521,19 @@ using namespace facebook::react;
   RNSVGUIGraphicsBeginImageContextWithOptions(bounds.size, NO, 1);
 #endif // macOS]
     [self clearChildCache];
-    [self drawRect:bounds];
+#if TARGET_OS_OSX // [macOS
+    _boundingBox = [self bounds];
+#else // macOS]
+    _boundingBox = bounds;
+#endif
+    CGContextRef context = UIGraphicsGetCurrentContext();
+    if (context != NULL) {
+#if defined(RCT_NEW_ARCH_ENABLED) && !TARGET_OS_OSX
+      [self drawToContext:context withRect:_canvasView.bounds];
+#else
+      [self drawToContext:context withRect:[self bounds]];
+#endif
+    }
     [self clearChildCache];
     [self invalidate];
 #if !TARGET_OS_OSX // [macOS]

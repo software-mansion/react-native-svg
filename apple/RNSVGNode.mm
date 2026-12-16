@@ -91,7 +91,9 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
   RNSVGPlatformView *container = self.superview;
   // on Fabric, when the child components are added to hierarchy and their props are set,
   // their superview is not set yet.
-  if (container != nil) {
+  if ([container isKindOfClass:[RNSVGNode class]]) {
+    [(RNSVGNode *)container invalidate];
+  } else if ([container conformsToProtocol:@protocol(RNSVGContainer)]) {
     [(id<RNSVGContainer>)container invalidate];
   }
   [self clearPath];
@@ -259,7 +261,9 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
   RNSVGPlatformView *container = self.superview;
   // on Fabric, when the child components are added to hierarchy and their props are set,
   // their superview is still their componentView, we change it in `mountChildComponentView` method.
-  if ([container conformsToProtocol:@protocol(RNSVGContainer)]) {
+  if ([container isKindOfClass:[RNSVGNode class]]) {
+    [(RNSVGNode *)container invalidate];
+  } else if ([container conformsToProtocol:@protocol(RNSVGContainer)]) {
     [(id<RNSVGContainer>)container invalidate];
   }
 }
@@ -437,10 +441,13 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
 
   __kindof RNSVGPlatformView *parent = self.superview;
 
-  if ([parent class] == [RNSVGSvgView class]) {
+  if ([parent isKindOfClass:[RNSVGSvgView class]]) {
     _svgView = parent;
   } else if ([parent isKindOfClass:[RNSVGNode class]]) {
     _svgView = ((RNSVGNode *)parent).svgView;
+  } else if (
+      [parent conformsToProtocol:@protocol(RNSVGContainer)] && [parent respondsToSelector:@selector(svgView)]) {
+    _svgView = [(id<RNSVGContainer>)parent svgView];
   } else {
     RCTLogError(@"RNSVG: %@ should be descendant of a SvgViewShadow.", NSStringFromClass(self.class));
   }

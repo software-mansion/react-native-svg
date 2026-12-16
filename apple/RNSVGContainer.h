@@ -8,10 +8,15 @@
 
 #import <Foundation/Foundation.h>
 
+@class RNSVGSvgView;
+
 @protocol RNSVGContainer <NSObject>
 
 // This is used as a hook for child to mark it's parent as dirty.
 // This bubbles up to the root which gets marked as dirty.
 - (void)invalidate;
+
+@optional
+- (RNSVGSvgView *)svgView;
 
 @end
