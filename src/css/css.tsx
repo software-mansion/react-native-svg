@@ -650,6 +650,15 @@ const resolveElementVariables = (
     }
   });
 
+const resolveStyleVariables = (
+  style: Styles,
+  variables: Map<string, string>
+) => {
+  for (const name in style) {
+    style[name] = resolveVariables(style[name], variables);
+  }
+};
+
 export const inlineStyles: Middleware = function inlineStyles(
   document: XmlAST
 ) {
@@ -760,6 +769,10 @@ export const inlineStyles: Middleware = function inlineStyles(
       }
       throw selectError;
     }
+  }
+
+  for (const { props } of cssSelect('*[style]', document, cssSelectOpts)) {
+    resolveStyleVariables(props.style as Styles, variables);
   }
 
   return document;

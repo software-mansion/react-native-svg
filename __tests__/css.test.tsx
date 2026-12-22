@@ -56,3 +56,28 @@ test('supports CSS in style element', async () => {
   });
   expect(root?.toJSON()).toMatchSnapshot();
 });
+
+test('resolves CSS variables in style rules and inline styles', () => {
+  const ast = parse(
+    `<svg viewBox="0 0 10 10">
+      <style>
+        :root { --brand: #ff0000; }
+        .icon { fill: var(--brand); stroke: var(--missing, #0000ff); }
+      </style>
+      <path class="icon" d="M0 0h10v10z" />
+      <path style="fill: var(--brand)" d="M0 0h10v10z" />
+      <path class="icon" style="fill: var(--brand)" d="M0 0h10v10z" />
+    </svg>`,
+    inlineStyles
+  );
+
+  const styles = React.Children.toArray(ast?.children as React.ReactNode)
+    .filter((child) => React.isValidElement<{ d?: string }>(child))
+    .filter((child) => child.props.d)
+    .map((child) => (child.props as { style?: object }).style);
+  expect(styles).toEqual([
+    { fill: '#ff0000', stroke: '#0000ff' },
+    { fill: '#ff0000' },
+    { fill: '#ff0000', stroke: '#0000ff' },
+  ]);
+});
