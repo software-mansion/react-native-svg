@@ -160,6 +160,7 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
   protected void onSizeChanged(int w, int h, int oldw, int oldh) {
     super.onSizeChanged(w, h, oldw, oldh);
     this.invalidate();
+    clearChildCache();
   }
 
   @Override
