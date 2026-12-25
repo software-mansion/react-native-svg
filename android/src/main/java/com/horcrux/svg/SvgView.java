@@ -18,7 +18,9 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.util.Base64;
+import android.util.LruCache;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import com.facebook.react.bridge.Dynamic;
@@ -28,7 +30,9 @@ import com.facebook.react.uimanager.ReactCompoundView;
 import com.facebook.react.uimanager.ReactCompoundViewGroup;
 import com.facebook.react.views.view.ReactViewGroup;
 import java.io.ByteArrayOutputStream;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -58,7 +62,17 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
     }
   }
 
+  private static final int SHARED_BITMAPS_MAX_BYTES = 8 * 1024 * 1024;
+  private static final LruCache<List<Object>, Bitmap> sSharedBitmaps =
+      new LruCache<List<Object>, Bitmap>(SHARED_BITMAPS_MAX_BYTES) {
+        @Override
+        protected int sizeOf(List<Object> key, Bitmap bitmap) {
+          return bitmap.getAllocationByteCount();
+        }
+      };
+
   private @Nullable Bitmap mBitmap;
+  private boolean mIsBitmapShared;
   private @Nullable Bitmap mCurrentBitmap;
   private boolean mRemovalTransitionStarted;
 
@@ -93,7 +107,7 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
     super.invalidate();
     ViewParent parent = getParent();
     if (parent instanceof VirtualView) {
-      if (!mRendered) {
+      if (!mRendered && !isBitmapShared()) {
         return;
       }
       mRendered = false;
@@ -104,10 +118,7 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
       // when view is removed from the view hierarchy, we want to recycle the mBitmap when
       // the view is detached from window, in order to preserve it for during animation, see
       // https://github.com/react-native-svg/react-native-svg/pull/1542
-      if (mBitmap != null) {
-        mBitmap.recycle();
-      }
-      mBitmap = null;
+      releaseBitmap();
     }
   }
 
@@ -119,7 +130,20 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
   @Override
   protected void onDetachedFromWindow() {
     super.onDetachedFromWindow();
-    if (mBitmap != null) {
+    releaseBitmap();
+  }
+
+  private boolean isBitmapShared() {
+    ViewParent parent = getParent();
+    if (!(parent instanceof VirtualView)) {
+      return mIsBitmapShared;
+    }
+    SvgView svg = ((VirtualView) parent).getSvgView();
+    return svg != null && svg.isBitmapShared();
+  }
+
+  private void releaseBitmap() {
+    if (mBitmap != null && !mIsBitmapShared) {
       mBitmap.recycle();
     }
     mBitmap = null;
@@ -132,7 +156,9 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
     }
     super.onDraw(canvas);
     if (mBitmap == null) {
-      mBitmap = drawOutput();
+      List<Object> key = getSharedBitmapKey();
+      mIsBitmapShared = key != null;
+      mBitmap = mIsBitmapShared ? getSharedBitmap(key) : drawOutput();
     }
     if (mBitmap != null) {
       mPaint.reset();
@@ -148,6 +174,54 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
         toDataUrlTask = null;
       }
     }
+  }
+
+  private @Nullable List<Object> getSharedBitmapKey() {
+    boolean tooBig = 4L * getWidth() * getHeight() > SHARED_BITMAPS_MAX_BYTES;
+    if (mCacheKey == null || mCacheKey.isEmpty() || tooBig || !canShareBitmap(this)) {
+      return null;
+    }
+    return Arrays.<Object>asList(
+        mCacheKey,
+        getWidth(),
+        getHeight(),
+        mScale,
+        getResources().getConfiguration().uiMode,
+        mCurrentColor,
+        mMinX,
+        mMinY,
+        mVbWidth,
+        mVbHeight,
+        mAlign,
+        mMeetOrSlice);
+  }
+
+  // Touches, images and foreign views need the children of this very Svg to be drawn
+  private static boolean canShareBitmap(ViewGroup group) {
+    for (int i = 0; i < group.getChildCount(); i++) {
+      View child = group.getChildAt(i);
+      if (child instanceof ImageView
+          || child instanceof ForeignObjectView
+          || (child instanceof VirtualView && ((VirtualView) child).isResponsible())
+          || (child instanceof ViewGroup && !canShareBitmap((ViewGroup) child))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private @Nullable Bitmap getSharedBitmap(List<Object> key) {
+    Bitmap bitmap = sSharedBitmaps.get(key);
+    if (bitmap != null) {
+      mRendered = true;
+      mCurrentBitmap = bitmap;
+      return bitmap;
+    }
+    bitmap = drawOutput();
+    if (bitmap != null && getChildCount() > 0) {
+      sSharedBitmaps.put(key, bitmap);
+    }
+    return bitmap;
   }
 
   private Runnable toDataUrlTask = null;
@@ -187,6 +261,7 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
   private SVGLength mbbHeight;
   private String mAlign;
   private int mMeetOrSlice;
+  private @Nullable String mCacheKey;
   final Matrix mInvViewBoxMatrix = new Matrix();
   private boolean mInvertible = true;
   private boolean mRendered = false;
@@ -262,6 +337,11 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
     mMeetOrSlice = meetOrSlice;
     invalidate();
     clearChildCache();
+  }
+
+  public void setCacheKey(@Nullable String cacheKey) {
+    mCacheKey = cacheKey;
+    invalidate();
   }
 
   private Bitmap drawOutput() {

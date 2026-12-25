@@ -251,6 +251,13 @@ export class Stop extends WebShape<BaseProps & StopProps> {
 
 export class Svg extends WebShape<BaseProps & SvgProps> {
   tag = 'svg' as const;
+
+  prepareProps(props: BaseProps & SvgProps) {
+    const rest = { ...props };
+    delete rest.cacheKey;
+    return rest;
+  }
+
   toDataURL(
     callback: (data: string) => void,
     options: { width?: number; height?: number } = {}

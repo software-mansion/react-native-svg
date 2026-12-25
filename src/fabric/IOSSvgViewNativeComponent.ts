@@ -22,6 +22,7 @@ interface NativeProps extends ViewProps {
   align?: string;
   meetOrSlice?: CodegenTypes.Int32;
   color?: ColorValue;
+  cacheKey?: string;
   pointerEvents?: string;
   hitSlop?: UnsafeMixed<HitSlop | null | number | undefined>;
 }

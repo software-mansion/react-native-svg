@@ -52,6 +52,9 @@ public class RNSVGSvgViewAndroidManagerDelegate<T extends View, U extends BaseVi
       case "color":
         mViewManager.setColor(view, ColorPropConverter.getColor(value, view.getContext()));
         break;
+      case "cacheKey":
+        mViewManager.setCacheKey(view, value == null ? null : (String) value);
+        break;
       case "pointerEvents":
         mViewManager.setPointerEvents(view, value == null ? null : (String) value);
         break;

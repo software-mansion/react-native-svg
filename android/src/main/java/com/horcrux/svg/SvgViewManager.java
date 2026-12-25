@@ -89,6 +89,13 @@ class SvgViewManager extends ReactViewManager
   }
 
   @Override
+  protected @Nullable ReactViewGroup prepareToRecycleView(
+      @Nonnull ThemedReactContext reactContext, @Nonnull ReactViewGroup view) {
+    ((SvgView) view).setCacheKey(null);
+    return super.prepareToRecycleView(reactContext, view);
+  }
+
+  @Override
   public void onDropViewInstance(@Nonnull ReactViewGroup view) {
     super.onDropViewInstance(view);
     mTagToSvgView.remove(view.getId());
@@ -149,6 +156,12 @@ class SvgViewManager extends ReactViewManager
   @Override
   public void setMeetOrSlice(SvgView node, int meetOrSlice) {
     node.setMeetOrSlice(meetOrSlice);
+  }
+
+  @ReactProp(name = "cacheKey")
+  @Override
+  public void setCacheKey(SvgView node, @Nullable String cacheKey) {
+    node.setCacheKey(cacheKey);
   }
 
   @ReactProp(name = ViewProps.POINTER_EVENTS)

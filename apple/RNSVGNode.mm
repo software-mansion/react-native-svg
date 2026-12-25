@@ -55,6 +55,7 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
   [super insertReactSubview:subview atIndex:atIndex];
   [self insertSubview:subview atIndex:atIndex];
   [self invalidate];
+  [self invalidateSharedImage];
 }
 
 - (void)removeReactSubview:(RNSVGPlatformView *)subview
@@ -68,6 +69,7 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
 {
   [super mountChildComponentView:childComponentView index:index];
   [self invalidate];
+  [self invalidateSharedImage];
 }
 
 - (void)unmountChildComponentView:(RNSVGView<RCTComponentViewProtocol> *)childComponentView index:(NSInteger)index
@@ -98,6 +100,18 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
   canvasWidth = -1;
   canvasHeight = -1;
   canvasDiagonal = -1;
+}
+
+// The nodes of an Svg that shows a shared image are never drawn, so they stay dirty and invalidate stops at them
+- (void)invalidateSharedImage
+{
+  __kindof RNSVGPlatformView *view = self.superview;
+  while ([view isKindOfClass:[RNSVGNode class]] || [view.superview isKindOfClass:[RNSVGNode class]]) {
+    view = view.superview;
+  }
+  if ([view isKindOfClass:[RNSVGSvgView class]] && [view cacheKey].length > 0) {
+    [view setNeedsDisplay];
+  }
 }
 
 - (void)clearPath
@@ -218,6 +232,16 @@ CGFloat const RNSVG_DEFAULT_FONT_SIZE = 12;
 
   [self invalidate];
   _display = display;
+}
+
+- (void)setResponsible:(BOOL)responsible
+{
+  if (responsible == _responsible) {
+    return;
+  }
+
+  _responsible = responsible;
+  [self invalidateSharedImage];
 }
 
 - (void)setOpacity:(CGFloat)opacity

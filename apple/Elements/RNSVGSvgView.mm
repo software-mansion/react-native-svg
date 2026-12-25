@@ -8,6 +8,9 @@
 
 #import "RNSVGSvgView.h"
 #import <React/RCTLog.h>
+#import <React/RCTUtils.h>
+#import "RNSVGForeignObject.h"
+#import "RNSVGImage.h"
 #import "RNSVGNode.h"
 #import "RNSVGViewBox.h"
 
@@ -22,6 +25,29 @@
 #if TARGET_OS_OSX // [macOS
 #import "RNSVGUIKit.h"
 #endif // macOS]
+
+#if !TARGET_OS_OSX // [macOS]
+@interface RNSVGSvgView ()
+- (UIImage *)sharedImage;
+@end
+
+@interface RNSVGSvgLayer : CALayer
+@end
+
+@implementation RNSVGSvgLayer
+
+- (void)display
+{
+  UIImage *image = [(RNSVGSvgView *)self.delegate sharedImage];
+  if (image) {
+    self.contents = (id)image.CGImage;
+  } else {
+    [super display];
+  }
+}
+
+@end
+#endif
 
 @implementation RNSVGSvgView {
   NSMutableDictionary<NSString *, RNSVGNode *> *_clipPaths;
@@ -99,6 +125,7 @@ using namespace facebook::react;
   }
   self.align = RCTNSStringFromStringNilIfEmpty(newProps.align);
   self.meetOrSlice = intToRNSVGVBMOS(newProps.meetOrSlice);
+  self.cacheKey = RCTNSStringFromStringNilIfEmpty(newProps.cacheKey);
   if (RCTUIColorFromSharedColor(newProps.color)) {
     self.color = RCTUIColorFromSharedColor(newProps.color);
   }
@@ -116,6 +143,7 @@ using namespace facebook::react;
   _bbHeight = 0;
   _align = nil;
   _meetOrSlice = kRNSVGVBMOSMeet;
+  _cacheKey = nil;
 
   _responsible = NO;
   _active = NO;
@@ -291,6 +319,16 @@ using namespace facebook::react;
   _meetOrSlice = meetOrSlice;
 }
 
+- (void)setCacheKey:(NSString *)cacheKey
+{
+  if (cacheKey == _cacheKey || [cacheKey isEqualToString:_cacheKey]) {
+    return;
+  }
+
+  [self invalidate];
+  _cacheKey = cacheKey;
+}
+
 - (void)drawToContext:(CGContextRef)context withRect:(CGRect)rect
 {
   rendered = true;
@@ -322,6 +360,83 @@ using namespace facebook::react;
     }
   }
 }
+
+#if !TARGET_OS_OSX // [macOS]
++ (Class)layerClass
+{
+  return [RNSVGSvgLayer class];
+}
+
+// UIKit redraws a view on a trait change only if its drawRect: has read the traits
+- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection
+{
+  [super traitCollectionDidChange:previousTraitCollection];
+  if (self.cacheKey.length > 0) {
+    [self setNeedsDisplay];
+  }
+}
+
+// Touches, images and foreign views need the children of this very Svg to be drawn
+static BOOL RNSVGCanShareImage(UIView *view)
+{
+  for (UIView *child in view.subviews) {
+    if ([child isKindOfClass:[RNSVGImage class]] || [child isKindOfClass:[RNSVGForeignObject class]] ||
+        ([child isKindOfClass:[RNSVGNode class]] && ((RNSVGNode *)child).responsible) || !RNSVGCanShareImage(child)) {
+      return NO;
+    }
+  }
+  return YES;
+}
+
+- (UIImage *)sharedImage
+{
+  if (self.cacheKey.length == 0 || self.subviews.count == 0 || [self.superview isKindOfClass:[RNSVGNode class]] ||
+      !RNSVGCanShareImage(self)) {
+    return nil;
+  }
+  static NSCache<NSString *, UIImage *> *sharedImages;
+  static dispatch_once_t onceToken;
+  dispatch_once(&onceToken, ^{
+    sharedImages = [NSCache new];
+    sharedImages.totalCostLimit = 8 * 1024 * 1024;
+  });
+  UITraitCollection *traits = self.traitCollection;
+  CGSize size = CGSizeMake(RCTRoundPixelValue(self.bounds.size.width), RCTRoundPixelValue(self.bounds.size.height));
+  NSInteger level = 0;
+#if !TARGET_OS_TV
+  level = traits.userInterfaceLevel;
+#endif
+  NSString *key =
+      [NSString stringWithFormat:@"%@|%@|%g|%ld|%ld|%ld|%@|%d|%@|%@",
+                                 NSStringFromCGSize(size),
+                                 NSStringFromCGRect(CGRectMake(self.minX, self.minY, self.vbWidth, self.vbHeight)),
+                                 traits.displayScale,
+                                 (long)traits.userInterfaceStyle,
+                                 (long)level,
+                                 (long)traits.accessibilityContrast,
+                                 self.align,
+                                 self.meetOrSlice,
+                                 [self.color resolvedColorWithTraitCollection:traits],
+                                 self.cacheKey];
+  __block UIImage *image = [sharedImages objectForKey:key];
+  if (!image) {
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat formatForTraitCollection:traits];
+    format.preferredRange = UIGraphicsImageRendererFormatRangeAutomatic;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
+    [traits performAsCurrentTraitCollection:^{
+      image = [renderer imageWithActions:^(__unused UIGraphicsImageRendererContext *rendererContext) {
+        [self drawRect:self.bounds];
+      }];
+    }];
+    CGImageRef cgImage = image.CGImage;
+    NSUInteger cost = CGImageGetBytesPerRow(cgImage) * CGImageGetHeight(cgImage);
+    if (cost > 0 && cost <= sharedImages.totalCostLimit) {
+      [sharedImages setObject:image forKey:key cost:cost];
+    }
+  }
+  return image;
+}
+#endif
 
 - (void)drawRect:(CGRect)rect
 {
