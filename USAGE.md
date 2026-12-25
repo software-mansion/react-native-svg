@@ -371,6 +371,27 @@ Code explanation:
 - The stroke prop defines the color of the line drawn around the object.
 - The color prop is a bit special in the sense that it won't color anything by itself, but define a kind of color variable that can be used by children elements. In this example we're defining a "green" color in the Svg element and using it in the second Path element via stroke="currentColor". The "currentColor" is what refers to that "green" value, and it can be used in other props that accept colors too, e.g. fill="currentColor".
 
+### cacheKey
+
+Each `Svg` rasterizes its own bitmap on Android and iOS. When the same static icon is on the screen many times, e.g. in a list, set `cacheKey` to draw it once and share the bitmap:
+
+```jsx
+<Svg
+  cacheKey="arrow-2"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  color="tomato">
+  <Path d="M4 12H20M13 5L20 12L13 19" stroke="currentColor" strokeWidth="2" />
+</Svg>
+```
+
+- The same key means the same content: all `Svg`s with one `cacheKey` must have the same children and the same props that children inherit, e.g. `fill`, `stroke` or `font`. If the content changes, change the key as well.
+- Size, `viewBox`, `preserveAspectRatio`, `color` and the light or dark theme are compared automatically and don't have to be a part of the key.
+- An `Svg` with touchable elements, `Image` or `ForeignObject` inside ignores `cacheKey`.
+- Children of an `Svg` that uses a shared bitmap are not drawn, so don't set `cacheKey` if you need `onLayout`, `getBBox`, `getCTM` or similar methods, or accessible elements inside.
+- `cacheKey` has no effect on macOS, Windows and web.
+
 ## Rect
 
 The <Rect> element is used to create a rectangle and variations of a rectangle shape:

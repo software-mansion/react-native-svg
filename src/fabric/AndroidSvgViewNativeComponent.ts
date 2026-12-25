@@ -29,6 +29,7 @@ interface NativeProps extends ViewProps {
   align?: string;
   meetOrSlice?: CodegenTypes.Int32;
   color?: ColorValue;
+  cacheKey?: string;
   pointerEvents?: string;
 
   // props needed for Android SvgView

@@ -47,6 +47,7 @@ export interface SvgProps
   viewBox?: string;
   preserveAspectRatio?: string;
   color?: ColorValue;
+  cacheKey?: string;
   title?: string;
 }
 

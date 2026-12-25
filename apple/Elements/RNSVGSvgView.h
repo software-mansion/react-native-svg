@@ -28,6 +28,7 @@
 @property (nonatomic, assign) CGFloat vbHeight;
 @property (nonatomic, strong) NSString *align;
 @property (nonatomic, assign) RNSVGVBMOS meetOrSlice;
+@property (nonatomic, strong) NSString *cacheKey;
 @property (nonatomic, assign) BOOL responsible;
 @property (nonatomic, assign) BOOL active;
 @property (nonatomic, assign) CGRect boundingBox;

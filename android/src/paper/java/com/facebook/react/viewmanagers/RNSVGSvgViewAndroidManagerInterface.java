@@ -25,6 +25,7 @@ public interface RNSVGSvgViewAndroidManagerInterface<T extends View> extends Vie
   void setAlign(T view, @Nullable String value);
   void setMeetOrSlice(T view, int value);
   void setColor(T view, @Nullable Integer value);
+  void setCacheKey(T view, @Nullable String value);
   void setPointerEvents(T view, @Nullable String value);
   void setHasTVPreferredFocus(T view, boolean value);
   void setBorderBottomColor(T view, @Nullable Integer value);
