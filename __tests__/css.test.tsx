@@ -56,3 +56,18 @@ test('supports CSS in style element', async () => {
   });
   expect(root?.toJSON()).toMatchSnapshot();
 });
+
+test('resolves a quoted clip-path from a style element', () => {
+  const clippedXml = `<svg xmlns="http://www.w3.org/2000/svg">
+    <style>.clipped { clip-path: url("#id"); }</style>
+    <rect class="clipped" width="10" height="10" />
+  </svg>`;
+  let root: renderer.ReactTestRenderer | undefined;
+  renderer.act(() => {
+    root = renderer.create(<SvgCss xml={clippedXml} />);
+  });
+  expect(
+    root?.root.find((node) => (node.type as unknown) === 'RNSVGRect').props
+      .clipPath
+  ).toBe('id');
+});
