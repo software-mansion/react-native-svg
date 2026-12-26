@@ -424,7 +424,31 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
   }
 
   VirtualView getDefinedTemplate(String templateRef) {
-    return mDefinedTemplates.get(templateRef);
+    VirtualView template = mDefinedTemplates.get(templateRef);
+    if (template != null) {
+      return template;
+    }
+
+    ViewParent parent = getParent();
+    while (parent instanceof VirtualView || parent instanceof SvgView) {
+      if (parent instanceof SvgView) {
+        template = ((SvgView) parent).mDefinedTemplates.get(templateRef);
+        if (template != null) {
+          break;
+        }
+      }
+      parent = parent.getParent();
+    }
+
+    // Rendering a group containing this SVG would render the same reference again.
+    if (template != null) {
+      for (ViewParent node = getParent(); node != parent; node = node.getParent()) {
+        if (node == template) {
+          return null;
+        }
+      }
+    }
+    return template;
   }
 
   void defineBrush(Brush brush, String brushRef) {

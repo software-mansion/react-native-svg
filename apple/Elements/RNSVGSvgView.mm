@@ -441,7 +441,31 @@ using namespace facebook::react;
 
 - (RNSVGNode *)getDefinedTemplate:(NSString *)templateName
 {
-  return _templates ? [_templates objectForKey:templateName] : nil;
+  RNSVGNode *definedTemplate = [_templates objectForKey:templateName];
+  if (definedTemplate) {
+    return definedTemplate;
+  }
+
+  RNSVGPlatformView *parent = self.superview;
+  while ([parent isKindOfClass:[RNSVGNode class]] || [parent isKindOfClass:[RNSVGSvgView class]]) {
+    if ([parent isKindOfClass:[RNSVGSvgView class]]) {
+      definedTemplate = [((RNSVGSvgView *)parent)->_templates objectForKey:templateName];
+      if (definedTemplate) {
+        break;
+      }
+    }
+    parent = parent.superview;
+  }
+
+  // Rendering a group containing this SVG would render the same reference again.
+  if (definedTemplate) {
+    for (RNSVGPlatformView *node = self.superview; node != parent; node = node.superview) {
+      if (node == definedTemplate) {
+        return nil;
+      }
+    }
+  }
+  return definedTemplate;
 }
 
 - (void)definePainter:(RNSVGPainter *)painter painterName:(NSString *)painterName
