@@ -46,7 +46,7 @@ none "'none'"
 
 filtersList "filters"
   = head:(function) tail:(_ function)* {
-    const results = [head];
+    const results = Array.isArray(head) ? head : [head];
     tail.forEach(element => {
       if (Array.isArray(element[1])) {
         results.push(...element[1]);
@@ -208,7 +208,7 @@ contrast "contrast"
   }
 
 blur "blur"
-  = _ "blur(" _ value:NUM IDENTIFIER? _ ")" _ {
+  = _ "blur(" _ value:LENGTH _ ")" _ {
     return {
       name: "feGaussianBlur",
       stdDeviation: value
@@ -216,10 +216,10 @@ blur "blur"
   }
 
 dropShadow "drop-shadow"
-  = _ "drop-shadow(" _ offsetX:NUM IDENTIFIER? _ offsetY:NUM IDENTIFIER? _ blurRadius:NUM? IDENTIFIER? _ color:COLOR? _ ")" _ {
+  = _ "drop-shadow(" _ offsetX:LENGTH _ offsetY:LENGTH _ blurRadius:LENGTH? _ color:COLOR? _ ")" _ {
     return buildDropShadow(offsetX, offsetY, blurRadius, color);
   }
-  / _ "drop-shadow(" _ color:COLOR _ offsetX:NUM IDENTIFIER? _ offsetY:NUM IDENTIFIER? _ blurRadius:NUM? IDENTIFIER? _ ")" _ {
+  / _ "drop-shadow(" _ color:COLOR _ offsetX:LENGTH _ offsetY:LENGTH _ blurRadius:LENGTH? _ ")" _ {
     return buildDropShadow(offsetX, offsetY, blurRadius, color);
   }
 
@@ -235,10 +235,7 @@ angleZero "angle or zero"
   / zero
 
 angle "angle"
-  = value:NUM "deg"? {
-    return value;
-  }
-  / value:NUM "grad" {
+  = value:NUM "grad" {
     return value * 180 / 200;
   }
   / value:NUM "rad" {
@@ -247,12 +244,20 @@ angle "angle"
   / value:NUM "turn" {
     return value * 360;
   }
+  / value:NUM "deg"? {
+    return value;
+  }
 
 zero "zero"
   = "0"
 
 _ "whitespace"
   = [ \t\n\r]*
+
+LENGTH "length"
+  = value:NUM IDENTIFIER? {
+    return value;
+  }
 
 IDENTIFIER "identifier"
   = [a-z\-]+ {
