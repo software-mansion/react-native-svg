@@ -113,6 +113,7 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
 
   @Override
   public void startViewTransition(View view) {
+    super.startViewTransition(view);
     mRemovalTransitionStarted = true;
   }
 
