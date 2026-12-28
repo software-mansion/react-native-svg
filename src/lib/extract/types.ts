@@ -371,6 +371,7 @@ export type extractedProps = {
   testID?: string;
   accessibilityLabel?: string;
   accessible?: boolean;
+  screenReaderFocusable?: boolean;
   [touchableProperty: string]: unknown;
 };
 

@@ -18,9 +18,11 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.util.Base64;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import androidx.core.view.ViewCompat;
 import com.facebook.react.bridge.Dynamic;
 import com.facebook.react.bridge.ReactContext;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
@@ -61,6 +63,7 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
   private @Nullable Bitmap mBitmap;
   private @Nullable Bitmap mCurrentBitmap;
   private boolean mRemovalTransitionStarted;
+  private @Nullable SvgAccessibilityHelper mAccessibilityHelper;
 
   public SvgView(ReactContext reactContext) {
     super(reactContext);
@@ -280,7 +283,30 @@ public class SvgView extends ReactViewGroup implements ReactCompoundView, ReactC
     Bitmap bitmap = Bitmap.createBitmap((int) width, (int) height, Bitmap.Config.ARGB_8888);
     mCurrentBitmap = bitmap;
     drawChildren(new Canvas(bitmap));
+    updateAccessibilityHelper();
     return bitmap;
+  }
+
+  // Rendering sets the bounds of the elements, so the screen reader learns about them here.
+  private void updateAccessibilityHelper() {
+    if (mAccessibilityHelper == null) {
+      if (!SvgAccessibilityHelper.hasAccessibleNodes(this)) {
+        return;
+      }
+      mAccessibilityHelper = new SvgAccessibilityHelper(this);
+    }
+    ViewCompat.setAccessibilityDelegate(this, mAccessibilityHelper);
+    if (mAccessibilityHelper.updateNodes()) {
+      mAccessibilityHelper.invalidateRoot();
+    }
+  }
+
+  @Override
+  protected boolean dispatchHoverEvent(MotionEvent event) {
+    if (mAccessibilityHelper != null && mAccessibilityHelper.dispatchHoverEvent(event)) {
+      return true;
+    }
+    return super.dispatchHoverEvent(event);
   }
 
   Rect getCanvasBounds() {
