@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import extractFill from './extractFill';
 import extractStroke from './extractStroke';
 import extractTransform from './extractTransform';
@@ -135,6 +136,11 @@ export default function extractProps(
 
   if (accessible) {
     extracted.accessible = accessible;
+    if (Platform.OS === 'android') {
+      // Android SVG elements don't read `accessible`. The SVG view exposes elements
+      // with `screenReaderFocusable` to screen readers one by one.
+      extracted.screenReaderFocusable = true;
+    }
   }
 
   if (clipRule) {
