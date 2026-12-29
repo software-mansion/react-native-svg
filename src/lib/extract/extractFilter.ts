@@ -78,7 +78,7 @@ export const extractFeColorMatrix = (
       extracted.values = [props.values];
     } else if (typeof props.values === 'string') {
       extracted.values = props.values
-        .split(spaceReg)
+        .split(/[\s,]+/)
         .map(parseFloat)
         .filter((el: number) => !isNaN(el));
     } else {
