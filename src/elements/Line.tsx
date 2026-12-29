@@ -3,7 +3,6 @@ import { extract } from '../lib/extract/extractProps';
 import type { CommonPathProps, NumberProp } from '../lib/extract/types';
 import Shape from './Shape';
 import RNSVGLine from '../fabric/LineNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface LineProps extends CommonPathProps {
   opacity?: NumberProp;
@@ -33,11 +32,6 @@ export default class Line extends Shape<LineProps> {
       x2,
       y2,
     };
-    return (
-      <RNSVGLine
-        ref={(ref) => this.refMethod(ref as (Line & HostInstance) | null)}
-        {...lineProps}
-      />
-    );
+    return <RNSVGLine ref={this.refMethod} {...lineProps} />;
   }
 }

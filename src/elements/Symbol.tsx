@@ -4,7 +4,6 @@ import extractViewBox from '../lib/extract/extractViewBox';
 import Shape from './Shape';
 import RNSVGSymbol from '../fabric/SymbolNativeComponent';
 import type { NumberProp } from '../lib/extract/types';
-import type { HostInstance } from 'react-native';
 
 export interface SymbolProps {
   children?: ReactNode;
@@ -23,7 +22,7 @@ export default class Symbol extends Shape<SymbolProps> {
     const symbolProps = { name: id };
     return (
       <RNSVGSymbol
-        ref={(ref) => this.refMethod(ref as Shape<SymbolProps> & HostInstance)}
+        ref={this.refMethod}
         {...symbolProps}
         {...extractViewBox(props)}>
         {children}

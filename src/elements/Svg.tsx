@@ -1,11 +1,9 @@
-import type { Component } from 'react';
 import * as React from 'react';
 import type {
   ColorValue,
   MeasureInWindowOnSuccessCallback,
   MeasureLayoutOnSuccessCallback,
   MeasureOnSuccessCallback,
-  HostInstance,
   StyleProp,
   ViewStyle,
 } from 'react-native';
@@ -90,7 +88,7 @@ export default class Svg extends Shape<SvgProps> {
     if (!callback) {
       return;
     }
-    const handle = findNodeHandle(this.root as Component) ?? null;
+    const handle = findNodeHandle(this.root) ?? null;
     const RNSVGSvgViewModule: Spec =
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       require('../fabric/NativeSvgViewModule').default;
@@ -200,7 +198,7 @@ export default class Svg extends Shape<SvgProps> {
     return (
       <RNSVGSvg
         {...props}
-        ref={(ref) => this.refMethod(ref as (Svg & HostInstance) | null)}
+        ref={this.refMethod}
         {...extractViewBox({ viewBox, preserveAspectRatio })}>
         <G
           {...{

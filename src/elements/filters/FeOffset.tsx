@@ -1,5 +1,4 @@
 import React from 'react';
-import { HostInstance } from 'react-native';
 import RNSVGFeOffset from '../../fabric/FeOffsetNativeComponent';
 import { extractFilter, extractIn } from '../../lib/extract/extractFilter';
 import { NumberProp } from '../../lib/extract/types';
@@ -23,7 +22,7 @@ export default class FeOffset extends FilterPrimitive<FeOffsetProps> {
   render() {
     return (
       <RNSVGFeOffset
-        ref={(ref) => this.refMethod(ref as (FeOffset & HostInstance) | null)}
+        ref={this.refMethod}
         {...this.props}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}

@@ -1,5 +1,3 @@
-import type { Component } from 'react';
-import type { HostInstance } from 'react-native';
 import * as React from 'react';
 import extractTransform from '../lib/extract/extractTransform';
 import { withoutXY } from '../lib/extract/extractProps';
@@ -30,7 +28,7 @@ export interface TextPathProps extends TextSpecificProps {
   side?: string;
 }
 
-export default class TextPath extends Shape<TextPathProps> {
+export default class TextPath extends Shape<TextPathProps, TSpan> {
   static displayName = 'TextPath';
 
   setNativeProps = (
@@ -82,8 +80,8 @@ export default class TextPath extends Shape<TextPathProps> {
           midLine,
         }
       );
-      props.ref = this.refMethod as (instance: HostInstance | null) => void;
-      return <RNSVGTextPath {...props} />;
+
+      return <RNSVGTextPath ref={this.refMethod} {...props} />;
     }
 
     console.warn(
@@ -91,10 +89,6 @@ export default class TextPath extends Shape<TextPathProps> {
         href +
         '"'
     );
-    return (
-      <TSpan ref={this.refMethod as (instance: Component | null) => void}>
-        {children}
-      </TSpan>
-    );
+    return <TSpan ref={this.refMethod}>{children}</TSpan>;
   }
 }

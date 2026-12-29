@@ -1,5 +1,4 @@
 import React from 'react';
-import { HostInstance } from 'react-native';
 import RNSVGFilter from '../../fabric/FilterNativeComponent';
 import { NumberProp, Units } from '../../lib/extract/types';
 import Shape from '../Shape';
@@ -40,9 +39,7 @@ export default class Filter extends Shape<FilterProps> {
       primitiveUnits,
     };
     return (
-      <RNSVGFilter
-        ref={(ref) => this.refMethod(ref as (Filter & HostInstance) | null)}
-        {...filterProps}>
+      <RNSVGFilter ref={this.refMethod} {...filterProps}>
         {this.props.children}
       </RNSVGFilter>
     );

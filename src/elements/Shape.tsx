@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
-import { Component } from 'react';
+import type { Component } from 'react';
 import SvgTouchableMixin from '../lib/SvgTouchableMixin';
 import extractBrush from '../lib/extract/extractBrush';
-import type { ColorValue, HostInstance } from 'react-native';
+import type { ColorValue } from 'react-native';
 import { findNodeHandle } from 'react-native';
 import type {
   ColumnMajorTransformMatrix,
@@ -10,6 +10,7 @@ import type {
 } from '../lib/extract/types';
 import type { Spec } from '../fabric/NativeSvgRenderableModule';
 import { BrushProperties } from '../lib/extract/colors';
+import { HostComponent } from './HostComponent';
 
 export interface SVGBoundingBoxOptions {
   fill?: boolean;
@@ -244,23 +245,15 @@ export const ownerSVGElement = {
   },
 };
 
-export default class Shape<P> extends Component<P> {
+export default class Shape<
+  P,
+  C extends Component = never,
+> extends HostComponent<P, C> {
   [x: string]: unknown;
-  root: (Shape<P> & HostInstance) | null = null;
+
   constructor(props: Readonly<P> | P) {
     super(props);
     SvgTouchableMixin(this);
-  }
-
-  refMethod: (instance: (Shape<P> & HostInstance) | null) => void = (
-    instance: (Shape<P> & HostInstance) | null
-  ) => {
-    this.root = instance;
-  };
-
-  // Hack to make Animated work with Shape components.
-  getNativeScrollRef(): (Shape<P> & HostInstance) | null {
-    return this.root;
   }
 
   setNativeProps = (

@@ -1,5 +1,4 @@
 import React from 'react';
-import { HostInstance } from 'react-native';
 import RNSVGFeGaussianBlur from '../../fabric/FeGaussianBlurNativeComponent';
 import {
   extractFeGaussianBlur,
@@ -30,9 +29,7 @@ export default class FeGaussianBlur extends FilterPrimitive<FeGaussianBlurProps>
   render() {
     return (
       <RNSVGFeGaussianBlur
-        ref={(ref) =>
-          this.refMethod(ref as (FeGaussianBlur & HostInstance) | null)
-        }
+        ref={this.refMethod}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractFeGaussianBlur(this.props)}

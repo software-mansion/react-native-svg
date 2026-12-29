@@ -6,7 +6,6 @@ import type { NumberProp, TransformProps, Units } from '../lib/extract/types';
 import units from '../lib/units';
 import Shape from './Shape';
 import RNSVGPattern from '../fabric/PatternNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface PatternProps extends TransformProps {
   children?: ReactNode;
@@ -62,7 +61,7 @@ export default class Pattern extends Shape<PatternProps> {
     };
     return (
       <RNSVGPattern
-        ref={(ref) => this.refMethod(ref as (Pattern & HostInstance) | null)}
+        ref={this.refMethod}
         {...patternProps}
         {...extractViewBox({ viewBox, preserveAspectRatio })}>
         {children}

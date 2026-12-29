@@ -4,7 +4,6 @@ import { withoutXY } from '../lib/extract/extractProps';
 import type { NumberProp } from '../lib/extract/types';
 import G from './G';
 import RNSVGForeignObject from '../fabric/ForeignObjectNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface ForeignObjectProps {
   children?: ReactNode;
@@ -30,9 +29,7 @@ export default class ForeignObject extends G<ForeignObjectProps> {
     const foreignObjectProps = { x, y, width, height };
     return (
       <RNSVGForeignObject
-        ref={(ref) =>
-          this.refMethod(ref as (ForeignObject & HostInstance) | null)
-        }
+        ref={this.refMethod}
         {...withoutXY(this, props)}
         {...foreignObjectProps}>
         {children}

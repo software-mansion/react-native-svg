@@ -1,5 +1,4 @@
 import React from 'react';
-import { HostInstance } from 'react-native';
 import {
   extractFeBlend,
   extractFilter,
@@ -27,7 +26,7 @@ export default class FeBlend extends FilterPrimitive<FeBlendProps> {
   render() {
     return (
       <RNSVGFeBlend
-        ref={(ref) => this.refMethod(ref as (FeBlend & HostInstance) | null)}
+        ref={this.refMethod}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractFeBlend(this.props)}

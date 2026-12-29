@@ -3,7 +3,6 @@ import { extract } from '../lib/extract/extractProps';
 import type { CommonPathProps, NumberProp } from '../lib/extract/types';
 import Shape from './Shape';
 import RNSVGCircle from '../fabric/CircleNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface CircleProps extends CommonPathProps {
   cx?: NumberProp;
@@ -26,11 +25,6 @@ export default class Circle extends Shape<CircleProps> {
     const { cx, cy, r } = props;
     const circleProps = { ...extract(this, props), cx, cy, r };
 
-    return (
-      <RNSVGCircle
-        ref={(ref) => this.refMethod(ref as (Circle & HostInstance) | null)}
-        {...circleProps}
-      />
-    );
+    return <RNSVGCircle ref={this.refMethod} {...circleProps} />;
   }
 }
