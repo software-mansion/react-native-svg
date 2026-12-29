@@ -8,7 +8,7 @@ import Shape from './Shape';
 import RNSVGPattern from '../fabric/PatternNativeComponent';
 import type { HostInstance } from 'react-native';
 
-export interface PatternProps extends TransformProps {
+export interface PatternProps extends Omit<TransformProps, 'x' | 'y'> {
   children?: ReactNode;
   id?: string;
   x?: NumberProp;
