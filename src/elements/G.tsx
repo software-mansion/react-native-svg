@@ -10,7 +10,6 @@ import type {
 } from '../lib/extract/types';
 import Shape from './Shape';
 import RNSVGGroup from '../fabric/GroupNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface GProps extends CommonPathProps, FontProps {
   children?: ReactNode;
@@ -42,9 +41,7 @@ export default class G<P> extends Shape<GProps & P> {
       extractedProps.font = font;
     }
     return (
-      <RNSVGGroup
-        ref={(ref) => this.refMethod(ref as (G<P> & HostInstance) | null)}
-        {...extractedProps}>
+      <RNSVGGroup ref={this.refMethod} {...extractedProps}>
         {props.children}
       </RNSVGGroup>
     );

@@ -1,5 +1,4 @@
 import React from 'react';
-import { HostInstance } from 'react-native';
 import RNSVGFeColorMatrix from '../../fabric/FeColorMatrixNativeComponent';
 import {
   extractFeColorMatrix,
@@ -27,9 +26,7 @@ export default class FeColorMatrix extends FilterPrimitive<FeColorMatrixProps> {
   render() {
     return (
       <RNSVGFeColorMatrix
-        ref={(ref) =>
-          this.refMethod(ref as (FeColorMatrix & HostInstance) | null)
-        }
+        ref={this.refMethod}
         {...extractFilter(this.props)}
         {...extractIn(this.props)}
         {...extractFeColorMatrix(this.props)}

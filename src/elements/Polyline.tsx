@@ -9,7 +9,7 @@ export interface PolylineProps extends CommonPathProps {
   points?: string | ReadonlyArray<NumberProp>;
 }
 
-export default class Polyline extends Shape<PolylineProps> {
+export default class Polyline extends Shape<PolylineProps, Path> {
   static displayName = 'Polyline';
 
   static defaultProps = {
@@ -33,7 +33,7 @@ export default class Polyline extends Shape<PolylineProps> {
     const { points } = props;
     return (
       <Path
-        ref={this.refMethod as (instance: Path | null) => void}
+        ref={this.refMethod}
         d={points && `M${extractPolyPoints(points)}`}
         {...props}
       />

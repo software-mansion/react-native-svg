@@ -4,7 +4,6 @@ import extractGradient from '../lib/extract/extractGradient';
 import type { NumberProp, TransformProps, Units } from '../lib/extract/types';
 import Shape from './Shape';
 import RNSVGLinearGradient from '../fabric/LinearGradientNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface LinearGradientProps {
   children?: ReactElement[];
@@ -33,9 +32,7 @@ export default class LinearGradient extends Shape<LinearGradientProps> {
     const linearGradientProps = { x1, y1, x2, y2 };
     return (
       <RNSVGLinearGradient
-        ref={(ref) =>
-          this.refMethod(ref as (LinearGradient & HostInstance) | null)
-        }
+        ref={this.refMethod}
         {...linearGradientProps}
         {...extractGradient(props, this)}
       />

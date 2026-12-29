@@ -9,7 +9,7 @@ export interface PolygonProps extends CommonPathProps {
   points?: string | ReadonlyArray<NumberProp>;
 }
 
-export default class Polygon extends Shape<PolygonProps> {
+export default class Polygon extends Shape<PolygonProps, Path> {
   static displayName = 'Polygon';
 
   static defaultProps = {
@@ -33,7 +33,7 @@ export default class Polygon extends Shape<PolygonProps> {
     const { points } = props;
     return (
       <Path
-        ref={this.refMethod as (instance: Path | null) => void}
+        ref={this.refMethod}
         d={points && `M${extractPolyPoints(points)}z`}
         {...props}
       />

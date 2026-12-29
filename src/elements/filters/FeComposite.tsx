@@ -1,5 +1,4 @@
 import React from 'react';
-import { HostInstance } from 'react-native';
 import RNSVGFeComposite from '../../fabric/FeCompositeNativeComponent';
 import {
   extractFeComposite,
@@ -40,9 +39,7 @@ export default class FeComposite extends FilterPrimitive<FeCompositeProps> {
   render() {
     return (
       <RNSVGFeComposite
-        ref={(ref) =>
-          this.refMethod(ref as (FeComposite & HostInstance) | null)
-        }
+        ref={this.refMethod}
         {...extractFilter(this.props)}
         {...extractFeComposite(this.props)}
       />

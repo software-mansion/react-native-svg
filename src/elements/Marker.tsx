@@ -4,7 +4,6 @@ import extractViewBox from '../lib/extract/extractViewBox';
 import type { NumberProp } from '../lib/extract/types';
 import Shape from './Shape';
 import RNSVGMarker from '../fabric/MarkerNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export type MarkerUnits = 'strokeWidth' | 'userSpaceOnUse';
 
@@ -61,7 +60,7 @@ export default class Marker extends Shape<MarkerProps> {
 
     return (
       <RNSVGMarker
-        ref={(ref) => this.refMethod(ref as (Marker & HostInstance) | null)}
+        ref={this.refMethod}
         {...markerProps}
         {...extractViewBox({ viewBox, preserveAspectRatio })}>
         {children}

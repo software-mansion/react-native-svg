@@ -3,7 +3,6 @@ import { extract } from '../lib/extract/extractProps';
 import type { CommonPathProps, NumberProp } from '../lib/extract/types';
 import Shape from './Shape';
 import RNSVGEllipse from '../fabric/EllipseNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface EllipseProps extends CommonPathProps {
   cx?: NumberProp;
@@ -33,11 +32,6 @@ export default class Ellipse extends Shape<EllipseProps> {
       rx,
       ry,
     };
-    return (
-      <RNSVGEllipse
-        ref={(ref) => this.refMethod(ref as (Ellipse & HostInstance) | null)}
-        {...ellipseProps}
-      />
-    );
+    return <RNSVGEllipse ref={this.refMethod} {...ellipseProps} />;
   }
 }

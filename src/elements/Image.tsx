@@ -1,9 +1,5 @@
 import * as React from 'react';
-import type {
-  ImageProps as RNImageProps,
-  HostInstance,
-  ImageLoadEvent,
-} from 'react-native';
+import type { ImageProps as RNImageProps, ImageLoadEvent } from 'react-native';
 import { Image } from 'react-native';
 import { alignEnum, meetOrSliceTypes } from '../lib/extract/extractViewBox';
 import { withoutXY } from '../lib/extract/extractProps';
@@ -70,7 +66,7 @@ export default class SvgImage extends Shape<ImageProps> {
     };
     return (
       <RNSVGImage
-        ref={(ref) => this.refMethod(ref as (SvgImage & HostInstance) | null)}
+        ref={this.refMethod}
         {...withoutXY(this, props)}
         {...imageProps}
       />

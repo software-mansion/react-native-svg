@@ -1,5 +1,4 @@
 import React from 'react';
-import { HostInstance } from 'react-native';
 import RNSVGFeMerge from '../../fabric/FeMergeNativeComponent';
 import { extractFeMerge, extractFilter } from '../../lib/extract/extractFilter';
 import FilterPrimitive from './FilterPrimitive';
@@ -18,7 +17,7 @@ export default class FeMerge extends FilterPrimitive<FeMergeProps> {
   render() {
     return (
       <RNSVGFeMerge
-        ref={(ref) => this.refMethod(ref as (FeMerge & HostInstance) | null)}
+        ref={this.refMethod}
         {...extractFilter(this.props)}
         {...extractFeMerge(this.props, this)}
       />

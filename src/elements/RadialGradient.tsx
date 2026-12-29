@@ -4,7 +4,6 @@ import extractGradient from '../lib/extract/extractGradient';
 import type { NumberProp, TransformProps, Units } from '../lib/extract/types';
 import Shape from './Shape';
 import RNSVGRadialGradient from '../fabric/RadialGradientNativeComponent';
-import type { HostInstance } from 'react-native';
 
 export interface RadialGradientProps {
   children?: ReactElement[];
@@ -42,9 +41,7 @@ export default class RadialGradient extends Shape<RadialGradientProps> {
     };
     return (
       <RNSVGRadialGradient
-        ref={(ref) =>
-          this.refMethod(ref as (RadialGradient & HostInstance) | null)
-        }
+        ref={this.refMethod}
         {...radialGradientProps}
         {...extractGradient(props, this)}
       />
