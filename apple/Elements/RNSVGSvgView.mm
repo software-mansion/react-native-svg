@@ -300,6 +300,11 @@ using namespace facebook::react;
   self.initialCTM = CGContextGetCTM(context);
   self.invInitialCTM = CGAffineTransformInvert(self.initialCTM);
   if (self.align) {
+    if (self.vbWidth == 0 || self.vbHeight == 0) {
+      _viewBoxTransform = CGAffineTransformIdentity;
+      _invViewBoxTransform = CGAffineTransformIdentity;
+      return;
+    }
     CGRect tRect = CGRectMake(self.minX, self.minY, self.vbWidth, self.vbHeight);
     _viewBoxTransform = [RNSVGViewBox getTransform:tRect eRect:rect align:self.align meetOrSlice:self.meetOrSlice];
     _invViewBoxTransform = CGAffineTransformInvert(_viewBoxTransform);
@@ -359,6 +364,9 @@ using namespace facebook::react;
   }
   CGPoint transformed = point;
   if (self.align) {
+    if (self.vbWidth == 0 || self.vbHeight == 0) {
+      return nil;
+    }
     transformed = CGPointApplyAffineTransform(transformed, _invViewBoxTransform);
   }
   for (RNSVGNode *node in [self.subviews reverseObjectEnumerator]) {
