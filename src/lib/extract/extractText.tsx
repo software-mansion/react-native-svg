@@ -6,7 +6,9 @@ import { pickNotNil } from '../util';
 import type { NumberArray, NumberProp } from './types';
 
 const fontRegExp =
-  /^\s*((?:(?:normal|bold|italic)\s+)*)(?:(\d+(?:\.\d+)?(?:%|px|em|pt|pc|mm|cm|in]))*(?:\s*\/.*?)?\s+)?\s*"?([^"]*)/i;
+  /^\s*((?:(?:normal|bold|bolder|lighter|italic|oblique|small-caps|[1-9]\d\d|1000)\s+)*)(?:(\d+(?:\.\d+)?(?:%|px|em|pt|pc|mm|cm|in]))*(?:\s*\/.*?)?\s+)?\s*"?([^"]*)/i;
+const fontWeightRegExp = /\b(?:bolder|bold|lighter|[1-9]\d\d|1000)\b/;
+const fontStyleRegExp = /italic|oblique/;
 const fontFamilyPrefix = /^[\s"']*/;
 const fontFamilySuffix = /[\s"']*$/;
 const commaReg = /\s*,\s*/g;
@@ -41,12 +43,13 @@ function parseFontString(font: string) {
     cachedFontObjectsFromString[font] = null;
     return null;
   }
-  const isBold = /bold/.exec(match[1]);
-  const isItalic = /italic/.exec(match[1]);
+  const keywords = match[1].toLowerCase();
+  const fontWeight = fontWeightRegExp.exec(keywords);
+  const fontStyle = fontStyleRegExp.exec(keywords);
   cachedFontObjectsFromString[font] = {
     fontSize: match[2] || 12,
-    fontWeight: isBold ? 'bold' : 'normal',
-    fontStyle: isItalic ? 'italic' : 'normal',
+    fontWeight: fontWeight ? fontWeight[0] : 'normal',
+    fontStyle: fontStyle ? fontStyle[0] : 'normal',
     fontFamily: extractSingleFontFamily(match[3]),
   };
   return cachedFontObjectsFromString[font];
